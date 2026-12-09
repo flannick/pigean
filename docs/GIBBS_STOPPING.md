@@ -6,7 +6,7 @@ PIGEAN treats iteration budget, precision stopping, and stall handling as three 
 2. Precision stopping says when estimates are already stable enough to stop early.
 3. Stall detection is an optional recovery strategy that can end an epoch and start a new one when diagnostics stop improving.
 
-For GWAS or cached-HuGE `gibbs` inputs without explicit controller settings, the default is one epoch with 250 discarded and 1,000 retained actual updates. Sampled-beta feedback is also the default for those inputs. See [sampling defaults](GIBBS_SAMPLING_DEFAULTS.md) for qualification, limitations and independent compatibility controls.
+For compatible single-trait raw GWAS, the default is one epoch with 250 discarded updates followed by export-QC stopping (1,250–6,000 retained draws per chain). Cached HuGE inputs use the fixed 1,000-retained schedule. Sampled-beta feedback is also the default for those inputs. See [sampling defaults](GIBBS_SAMPLING_DEFAULTS.md) for qualification, limitations and independent compatibility controls.
 
 Other inputs, or `--gibbs-schedule legacy`, retain the previous one-epoch controller capped at 500 outer iterations with precision-based early stopping. Explicit budget/controller settings under the automatic schedule retain this legacy/custom resolution. Stall-triggered exits and restarts are off unless requested.
 
@@ -55,7 +55,7 @@ The mental model is a set of chain shards. Increasing `--num-chains` makes one s
 
 | Flag | Role |
 |---|---|
-| `--gibbs-schedule auto\|legacy\|retained` | Automatic genetic-input retained schedule, previous/custom budget resolution, or explicitly fixed 250-discarded/1,000-retained schedule. |
+| `--gibbs-schedule auto\|legacy\|retained\|export-qc` | Automatic selection, previous/custom budget resolution, fixed 1,000 retained draws, or explicit adaptive export-QC stopping. |
 | `--max-num-iter N` | Maximum outer iterations in one epoch. Legacy fallback is 500; the retained schedule sets the native inclusive cap to 1251. Supplies the default total budget when stalls are disabled. |
 | `--gibbs-reruns N` | Number of independent fixed-controller chain batches. The default is 1. |
 | `--total-num-iter-gibbs N` | Maximum outer iterations summed across all epochs. An explicit value overrides the default derived from `--max-num-iter`. |

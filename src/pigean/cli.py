@@ -485,7 +485,7 @@ parser.add_option("","--sim-log-bf-noise-sigma-mult",type=float,default=0) #nois
 parser.add_option("","--sim-only-positive",action="store_true") #only simulate positive betas
 
 #gibbs sampling parameters
-parser.add_option("--gibbs-schedule", type="choice", choices=["auto", "legacy", "retained", "export-qc"], default="auto", help="auto uses 250 discarded + 1000 retained updates for GWAS/cached-HuGE Gibbs unless budget/controller settings are explicit; legacy preserves previous budget resolution; retained selects the fixed qualified schedule; export-qc opts into gene and gene-set R-hat stopping for single-trait GWAS Gibbs; see docs/GIBBS_SAMPLING_DEFAULTS.md")
+parser.add_option("--gibbs-schedule", type="choice", choices=["auto", "legacy", "retained", "export-qc"], default="auto", help="auto selects export-qc adaptive R-hat stopping for compatible single-trait GWAS Gibbs, retained for other genetic-input Gibbs, and legacy for explicit custom budgets or other inputs; retained fixes 1000 retained draws; see docs/GIBBS_SAMPLING_DEFAULTS.md")
 parser.add_option("","--num-mad",type=int,default=10) #number of median absolute devs above which to treat chains as outliers
 parser.add_option("","--gibbs-summary-mode",type="string",default="raw_common_mask") #primary Gibbs summary mode: raw_common_mask or global_filtered
 parser.add_option("","--write-gibbs-global-filtered-summaries",action="store_true",default=False) #append globally filtered sensitivity summaries to gene-set outputs

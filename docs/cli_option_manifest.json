@@ -744,7 +744,7 @@
       "source_line": 325,
       "summary": "load a JSON config file; explicit CLI flags override config values",
       "type": null,
-      "usage_references": 60
+      "usage_references": 62
     },
     {
       "action": null,
@@ -1941,7 +1941,7 @@
       "source_line": 452,
       "summary": null,
       "type": null,
-      "usage_references": 8
+      "usage_references": 9
     },
     {
       "action": null,
@@ -3390,7 +3390,7 @@
       "source_line": 283,
       "summary": "write the final gene-level statistics table",
       "type": null,
-      "usage_references": 68
+      "usage_references": 69
     },
     {
       "action": null,
@@ -3411,7 +3411,7 @@
       "source_line": 284,
       "summary": "control whether gene-stats-out writes only the selected universe or all tracked genes outside it; choices: universe, all (current is a compatibility alias for all)",
       "type": null,
-      "usage_references": 16
+      "usage_references": 17
     },
     {
       "action": null,
@@ -3735,15 +3735,15 @@
       "flags": [
         "--gibbs-schedule"
       ],
-      "help": "auto uses 250 discarded + 1000 retained updates for GWAS/cached-HuGE Gibbs unless budget/controller settings are explicit; legacy preserves previous budget resolution; retained selects the fixed qualified schedule; export-qc opts into gene and gene-set R-hat stopping for single-trait GWAS Gibbs; see docs/GIBBS_SAMPLING_DEFAULTS.md",
+      "help": "auto selects export-qc adaptive R-hat stopping for compatible single-trait GWAS Gibbs, retained for other genetic-input Gibbs, and legacy for explicit custom budgets or other inputs; retained fixes 1000 retained draws; see docs/GIBBS_SAMPLING_DEFAULTS.md",
       "primary_flag": "--gibbs-schedule",
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
       "source_line": 488,
-      "summary": "auto uses 250 discarded + 1000 retained updates for GWAS/cached-HuGE Gibbs unless budget/controller settings are explicit; legacy preserves previous budget resolution; retained selects the fixed qualified schedule; export-qc opts into gene and gene-set R-hat stopping for single-trait GWAS Gibbs; see docs/GIBBS_SAMPLING_DEFAULTS.md",
+      "summary": "auto selects export-qc adaptive R-hat stopping for compatible single-trait GWAS Gibbs, retained for other genetic-input Gibbs, and legacy for explicit custom budgets or other inputs; retained fixes 1000 retained draws; see docs/GIBBS_SAMPLING_DEFAULTS.md",
       "type": "choice",
-      "usage_references": 30
+      "usage_references": 33
     },
     {
       "action": null,
@@ -3764,7 +3764,7 @@
       "source_line": 490,
       "summary": "choose whether primary Gibbs outputs use raw common-mask summaries or a single global filtered chain mask",
       "type": "string",
-      "usage_references": 6
+      "usage_references": 7
     },
     {
       "action": null,
@@ -4016,7 +4016,7 @@
       "source_line": 143,
       "summary": "load GWAS summary statistics as the primary HuGE input",
       "type": null,
-      "usage_references": 110
+      "usage_references": 117
     },
     {
       "action": null,
@@ -4373,7 +4373,7 @@
       "source_line": 144,
       "summary": "read precomputed HuGE statistics cache instead of raw --gwas-in processing",
       "type": null,
-      "usage_references": 41
+      "usage_references": 40
     },
     {
       "action": null,
@@ -5969,7 +5969,7 @@
       "source_line": 514,
       "summary": "number of parallel outer Gibbs chains to run",
       "type": "int",
-      "usage_references": 27
+      "usage_references": 28
     },
     {
       "action": null,
@@ -6074,7 +6074,7 @@
       "source_line": 295,
       "summary": "choose output table detail level: main for curated scientific columns, full for the legacy wide tables, debug for future investigation-only additions",
       "type": null,
-      "usage_references": 18
+      "usage_references": 20
     },
     {
       "action": "append",
@@ -7543,7 +7543,7 @@
       "source_line": 524,
       "summary": "tighten Gibbs stopping thresholds relative to the default lenient preset",
       "type": null,
-      "usage_references": 9
+      "usage_references": 10
     },
     {
       "action": null,
@@ -7816,7 +7816,7 @@
       "source_line": 504,
       "summary": "feed sampled inner betas into outer Gibbs updates (default for GWAS and cached-HuGE Gibbs inputs)",
       "type": null,
-      "usage_references": 9
+      "usage_references": 10
     },
     {
       "action": null,

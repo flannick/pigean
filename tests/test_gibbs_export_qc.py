@@ -26,8 +26,9 @@ def effective(*args):
     return json.loads(process.stdout)["options"]
 
 
-def test_export_qc_cli_budget_and_default_scope():
-    o = effective("gibbs", "--gwas-in", "input", "--gibbs-schedule", "export-qc")
+@pytest.mark.parametrize("schedule_args", [[], ["--gibbs-schedule", "export-qc"]])
+def test_export_qc_cli_budget_and_default_scope(schedule_args):
+    o = effective("gibbs", "--gwas-in", "input", *schedule_args)
     assert o["gibbs_schedule_resolved"] == "export-qc"
     assert (o["min_num_burn_in"], o["max_num_burn_in"]) == (251, 251)
     assert (o["min_num_post_burn_in"], o["max_num_post_burn_in"]) == (1000, 6000)

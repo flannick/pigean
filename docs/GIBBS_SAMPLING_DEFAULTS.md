@@ -1,6 +1,6 @@
 # GWAS Gibbs sampling defaults
 
-For `pigean gibbs` with `--gwas-in` or `--huge-statistics-in`, the defaults use sampled inner betas for outer feedback and discard 250 updates before retaining 1,000. This gives more reproducible estimates in the tested T2D, CAD and Asthma workflows, at roughly twice the whole-command runtime. It is not a guarantee of convergence: NAFLD remains poorly mixed.
+Single-trait raw-GWAS Gibbs runs use sampled-beta feedback and adaptive export-QC stopping by default. After 250 discarded updates, the sampler retains 1,250 to 6,000 updates per chain, depending on agreement among chains for the leading genes and gene sets. The parameter output records the stopping decision. Use `--gibbs-schedule retained` for the previous fixed 1,000-draw schedule.
 
 The spike-and-slab prior, marginal regression, standard-error corrections, local HuGE refresh, numerical diagnostics and arithmetic engine are unchanged. Gene-list inputs and other commands retain their previous automatic defaults. Calling the Python inference functions directly also retains their existing defaults; this change is in CLI configuration selection.
 
@@ -10,12 +10,13 @@ Grouped preparation and stable inner variance are separate defaults for these ge
 
 | Choice | Flags to add to an existing command |
 | --- | --- |
-| Qualified combined procedure, explicitly | `--use-sampled-betas-in-gibbs --gibbs-schedule retained` |
+| Adaptive raw-GWAS procedure, explicitly | `--use-sampled-betas-in-gibbs --gibbs-schedule export-qc` |
+| Previous fixed 1,000-draw procedure, explicitly | `--use-sampled-betas-in-gibbs --gibbs-schedule retained` |
 | Previous mean feedback and previous budget/controller | `--use-mean-betas-in-gibbs --gibbs-schedule legacy` |
 | Sampled feedback with previous budget/controller | `--use-sampled-betas-in-gibbs --gibbs-schedule legacy` |
 | Mean feedback with the qualified longer schedule | `--use-mean-betas-in-gibbs --gibbs-schedule retained` |
 
-`--gibbs-schedule auto` is the default. It selects `retained` only for genetic-input Gibbs without explicit budget/controller overrides. An explicit burn-in, post-burn, iteration cap, rerun/restart or stall-window setting instead preserves legacy/custom budget resolution. For example, `--max-num-iter 20` still requests a short run; it does not inherit a 1,000-retained minimum. Feedback selection remains independent, so add the mean flag as well to reproduce old feedback.
+`--gibbs-schedule auto` is the default. It selects `export-qc` for compatible single-trait raw-GWAS runs. Cached HuGE inputs, explicit compact/debug or filtered outputs, out-of-universe scope, rerun bundles, a single chain, experimental hyperparameter mutation and explicit native precision settings preserve the prior genetic-input schedule (`retained`). An explicit burn-in, post-burn, iteration cap, rerun/restart or stall-window setting instead preserves legacy/custom budget resolution. For example, `--max-num-iter 20` still requests a short run; it does not inherit a 1,000-retained minimum. Feedback selection remains independent, so add the mean flag as well to reproduce old feedback.
 
 `retained` is a fixed schedule. Conflicting explicit controller settings cause a clear error; use `legacy` for a custom schedule. Matching explicit bounds are allowed. Precision/diagnostic thresholds remain configurable but cannot shorten this schedule below its minimum retained count. `retained` requires Gibbs mode; it can be selected explicitly for other Gibbs input types, which were not part of the four-trait qualification.
 
@@ -32,7 +33,7 @@ The existing native controller uses an inclusive burn boundary. The fixed schedu
 
 For a normal completed run, actual updates are 1–1250 and retained updates are 251–1250. Reaching that budget does not mean diagnostics passed. The controller implementation and stopping thresholds have not changed.
 
-The independently controlled arithmetic optimizations are described in [Gibbs optimizations](GIBBS_OPTIMIZATIONS.md). Genetic-input Gibbs now selects the qualified speed flags automatically when the compiled extra is installed. The explicit equivalent for that installation is:
+The independently controlled arithmetic optimizations are described in [Gibbs optimizations](GIBBS_OPTIMIZATIONS.md). Genetic-input Gibbs now selects the qualified speed flags automatically when the compiled extra is installed. An explicit configuration for the earlier fixed-budget qualification is:
 
 ```sh
 --use-sampled-betas-in-gibbs --gibbs-schedule retained \
@@ -42,11 +43,11 @@ The independently controlled arithmetic optimizations are described in [Gibbs op
 
 Remove conflicting old iteration flags when selecting `retained`.
 
-## Opt-in export-QC stopping
+## Adaptive export-QC stopping
 
-Use `--gibbs-schedule export-qc` for single-trait `--gwas-in` Gibbs runs. This preserves the 250 discarded updates and starts checking at 1,000 retained updates per chain. Before sampling, the fitted dimensions determine two panel targets: up to 200 modeled genes and up to 20 fitted gene sets. Both panels must be nonempty and complete, with q90 at most 1.25 for gene `combined_r_hat` and gene-set `beta_r_hat` at two consecutive checks, 250 updates apart. Only positive gene-set betas qualify. An eight-set fit requires all eight; a 500-set fit with eight positive betas still requires 20. Missing R-hats leave a panel incomplete. Panels are ranked by the corresponding exported `combined` and `beta` scores at each check. A final check is performed at the cap. Native precision and stall controls do not stop this schedule.
+Compatible single-trait `--gwas-in` Gibbs runs select this schedule automatically. Specifying `--gibbs-schedule export-qc` requires the compatible settings described below. This preserves the 250 discarded updates and starts checking at 1,000 retained updates per chain. Before sampling, the fitted dimensions determine two panel targets: up to 200 modeled genes and up to 20 fitted gene sets. Both panels must be nonempty and complete, with q90 at most 1.25 for gene `combined_r_hat` and gene-set `beta_r_hat` at two consecutive checks, 250 updates apart. Only positive gene-set betas qualify. An eight-set fit requires all eight; a 500-set fit with eight positive betas still requires 20. Missing R-hats leave a panel incomplete. Panels are ranked by the corresponding exported `combined` and `beta` scores at each check. A final check is performed at the cap. Native precision and stall controls do not stop this schedule.
 
-The default cap for this opt-in schedule is 6,000 retained updates; override it with `--max-num-post-burn-in`. Use unfiltered full output, universe gene scope, and raw-chain summaries. Unless explicitly specified, output detail becomes `full`. This schedule uses one epoch and does not support rerun bundles. It does not change the GWAS or annotation filters. The ordinary `auto` and `retained` defaults are unchanged.
+The default cap is 6,000 retained updates. To customize it, specify both `--gibbs-schedule export-qc` and `--max-num-post-burn-in N`. Use unfiltered full output, universe gene scope, and raw-chain summaries. Unless explicitly specified, output detail becomes `full`. This schedule uses one epoch and does not support rerun bundles. It does not change the GWAS or annotation filters.
 
 The parameter output records `gibbs_export_qc_status` (`passed_early`, `cap_passed`, or `cap_flagged`) with the final panel quantiles, target and measured panel sizes, actual retained count, and whether the two-check rule was confirmed. `cap_passed` means both panels passed at the final checkpoint, even if only the final checkpoint passed. Confirmation requires two passing checks at least 250 retained updates apart, including when the cap falls between scheduled checks. This is a sampling flag, not a statement about GWAS variant retention or a guarantee of stable ranks.
 
