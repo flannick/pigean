@@ -130,6 +130,10 @@ class PigeanCliReferenceTest(unittest.TestCase):
             "0.4",
             "--min-gwas-inverse-variance-ratio",
             "0.2",
+            "--regional-retain-p-value", "1e-8",
+            "--regional-retain-window-bp", "50000",
+            "--force-retain-posterior", "0.75",
+            "--force-retain-p-value", "5e-8",
             "--gwas-inverse-variance-reference",
             "mean",
             "--gwas-inverse-variance-reference-quantile",
@@ -157,6 +161,10 @@ class PigeanCliReferenceTest(unittest.TestCase):
         self.assertEqual(payload["options"]["gwas_se_col"], "SE")
         self.assertEqual(payload["options"]["gwas_n_col"], "N")
         self.assertEqual(payload["options"]["min_n_ratio"], 0.4)
+        self.assertEqual(payload["options"]["regional_retain_p_value"], 1e-8)
+        self.assertEqual(payload["options"]["regional_retain_window_bp"], 50000)
+        self.assertEqual(payload["options"]["force_retain_posterior"], 0.75)
+        self.assertEqual(payload["options"]["force_retain_p_value"], 5e-8)
         self.assertEqual(payload["options"]["min_gwas_inverse_variance_ratio"], 0.2)
         self.assertEqual(payload["options"]["gwas_inverse_variance_reference"], "mean")
         self.assertEqual(payload["options"]["gwas_inverse_variance_reference_quantile"], 0.85)
@@ -348,6 +356,10 @@ class PigeanCliReferenceTest(unittest.TestCase):
             "--gwas-n-col": ["test_reference_gwas_and_exome_schema_flags_round_trip", "test_reference_huge_cache_round_trip_runs"],
             "--min-n-ratio": ["test_reference_gwas_and_exome_schema_flags_round_trip"],
             "--min-gwas-inverse-variance-ratio": ["test_reference_gwas_and_exome_schema_flags_round_trip", "test_inverse_variance_filter_defaults_to_half_winsorized_mean_and_zero_disables"],
+            "--regional-retain-p-value": ["test_reference_gwas_and_exome_schema_flags_round_trip"],
+            "--regional-retain-window-bp": ["test_reference_gwas_and_exome_schema_flags_round_trip"],
+            "--force-retain-posterior": ["test_reference_gwas_and_exome_schema_flags_round_trip"],
+            "--force-retain-p-value": ["test_reference_gwas_and_exome_schema_flags_round_trip"],
             "--gwas-inverse-variance-reference": ["test_reference_gwas_and_exome_schema_flags_round_trip", "test_inverse_variance_filter_defaults_to_half_winsorized_mean_and_zero_disables"],
             "--gwas-inverse-variance-reference-quantile": ["test_reference_gwas_and_exome_schema_flags_round_trip", "test_inverse_variance_filter_defaults_to_half_winsorized_mean_and_zero_disables"],
             "--exomes-in": ["test_logs_show_all_toy_fixture_inputs_are_read", "test_reference_gwas_and_exome_schema_flags_round_trip"],

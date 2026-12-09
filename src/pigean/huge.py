@@ -1145,6 +1145,25 @@ def summarize_huge_variant_qc(
     }
 
 
+def regional_variance_rescue(var_pos, var_p, sample_size_keep, strict_keep, max_p, window_bp):
+    """Return rescue flags within one chromosome, using only the original passing anchors."""
+    rescued = np.zeros_like(strict_keep)
+    if max_p == 0:
+        return rescued
+    significant = var_p <= max_p
+    candidates = significant & sample_size_keep & ~strict_keep
+    if not np.any(candidates):
+        return rescued
+    anchors = np.sort(var_pos[significant & strict_keep])
+    if anchors.size:
+        positions = var_pos[candidates].astype(np.int64)
+        # Any anchor in the closed interval [position - radius, position + radius]?
+        left = np.searchsorted(anchors, positions - window_bp, side="left")
+        right = np.searchsorted(anchors, positions + window_bp, side="right")
+        rescued[candidates] = left < right
+    return rescued
+
+
 def filter_huge_variants_for_signal_search(
     domain,
     var_pos,
@@ -1169,6 +1188,10 @@ def filter_huge_variants_for_signal_search(
     learn_params,
     chrom,
     added_chrom_pos,
+    regional_retain_p_value=5e-8,
+    regional_retain_window_bp=250000,
+    force_retain_posterior=None,
+    force_retain_p_value=None,
 ):
     sample_size_keep = compute_huge_variant_qc_mask(
         var_se2,
@@ -1188,6 +1211,25 @@ def filter_huge_variants_for_signal_search(
         inverse_variance_reference_quantile=inverse_variance_reference_quantile,
     )
 
+    # Train the power curve on the ordinary mask. Exemptions apply in final discovery.
+    regional_rescued = 0
+    if not learn_params and min_inverse_variance_ratio and regional_retain_p_value:
+        rescued = regional_variance_rescue(var_pos, var_p, sample_size_keep, variants_keep,
+                                          regional_retain_p_value, regional_retain_window_bp)
+        regional_rescued = int(np.count_nonzero(rescued))
+        variants_keep |= rescued
+
+    threshold_rescued = 0
+    if not learn_params and (force_retain_posterior is not None or force_retain_p_value is not None):
+        qualifies = np.zeros_like(variants_keep)
+        if force_retain_posterior is not None:
+            qualifies |= var_posterior >= force_retain_posterior
+        if force_retain_p_value is not None:
+            qualifies |= var_p <= force_retain_p_value
+        rescued = sample_size_keep & ~variants_keep & qualifies
+        threshold_rescued = int(np.count_nonzero(rescued))
+        variants_keep |= rescued
+
     variants_keep_before_forcing = variants_keep.copy()
 
     if not learn_params and chrom in added_chrom_pos:
@@ -1201,6 +1243,9 @@ def filter_huge_variants_for_signal_search(
         inverse_variance_eligible=inverse_variance_eligible,
         var_p=var_p,
     )
+
+    variant_qc["regional_rescued"] = regional_rescued
+    variant_qc["threshold_rescued"] = threshold_rescued
 
     var_pos = var_pos[variants_keep]
     var_p = var_p[variants_keep]

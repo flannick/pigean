@@ -421,6 +421,10 @@ parser.add_option("","--correct-betas-var",default=False,action='store_true',des
 
 parser.add_option("","--min-n-ratio",type=float,default=0.5) #ignore SNPs with reported N below this fraction of the chromosome mean; falls back to inverse SE squared when N is unavailable
 parser.add_option("","--min-gwas-inverse-variance-ratio",type=float,default=0.5) #ignore SNPs with inverse variance below this fraction of the chromosome reference (large-SE filter); set to 0 to disable
+parser.add_option("","--regional-retain-p-value",type=float,default=5e-8)
+parser.add_option("","--regional-retain-window-bp",type=int,default=250000)
+parser.add_option("","--force-retain-posterior",type=float,default=None)
+parser.add_option("","--force-retain-p-value",type=float,default=None)
 parser.add_option("","--gwas-inverse-variance-reference",type="choice",choices=["winsorized_mean", "mean"],default="winsorized_mean") #reference statistic used by --min-gwas-inverse-variance-ratio; winsorized_mean limits distortion from the highest-information tail
 parser.add_option("","--gwas-inverse-variance-reference-quantile",type=float,default=0.9) #upper winsorization quantile when the inverse-variance reference is winsorized_mean
 parser.add_option("","--max-clump-ld",type=float,default=0.5) #maximum ld threshold to use for clumping (when MAF is passed in)
@@ -591,6 +595,10 @@ _OPTION_SUMMARY_BY_FLAG = {
     "--gwas-in": "load GWAS summary statistics as the primary HuGE input",
     "--min-n-ratio": "exclude variants whose reported N is below this fraction of the chromosome mean; use inverse SE squared only when N is unavailable",
     "--min-gwas-inverse-variance-ratio": "exclude variants whose inverse variance is below this fraction of the chromosome reference; set to 0 to disable",
+    "--regional-retain-p-value": "maximum GWAS p-value for both a sample-size-eligible rescued variant and its strictly passing regional anchor; zero disables regional rescue",
+    "--regional-retain-window-bp": "maximum same-chromosome distance in bases from a strictly passing significant variant for regional rescue",
+    "--force-retain-posterior": "exempt sample-size-eligible GWAS candidates from inverse-variance QC at or above this variant posterior after power calibration; either retention flag can qualify",
+    "--force-retain-p-value": "exempt sample-size-eligible GWAS candidates from inverse-variance QC at or below this selected GWAS p-value after power calibration; either retention flag can qualify",
     "--gwas-inverse-variance-reference": "choose the chromosome inverse-variance reference; the default upper-winsorized mean resists a high-information tail, while mean restores legacy behavior",
     "--gwas-inverse-variance-reference-quantile": "set the upper winsorization quantile used by the default inverse-variance reference",
     "--huge-statistics-in": "read precomputed HuGE statistics cache instead of raw --gwas-in processing",

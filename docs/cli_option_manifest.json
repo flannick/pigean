@@ -4,12 +4,12 @@
     "debug_only": 8,
     "engineering": 121,
     "experimental": 2,
-    "method_optional": 205,
+    "method_optional": 209,
     "method_required": 20
   },
   "entrypoint": "src/pigean/cli.py",
   "module": "pigean.cli",
-  "num_options": 375,
+  "num_options": 379,
   "options": [
     {
       "action": null,
@@ -195,7 +195,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 527,
+      "source_line": 531,
       "summary": null,
       "type": "float",
       "usage_references": 3
@@ -216,7 +216,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 526,
+      "source_line": 530,
       "summary": null,
       "type": "int",
       "usage_references": 4
@@ -279,7 +279,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 442,
+      "source_line": 446,
       "summary": null,
       "type": null,
       "usage_references": 3
@@ -405,7 +405,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 530,
+      "source_line": 534,
       "summary": null,
       "type": "float",
       "usage_references": 3
@@ -447,7 +447,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 523,
+      "source_line": 527,
       "summary": null,
       "type": "int",
       "usage_references": 3
@@ -468,7 +468,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 522,
+      "source_line": 526,
       "summary": null,
       "type": "float",
       "usage_references": 5
@@ -489,7 +489,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 525,
+      "source_line": 529,
       "summary": null,
       "type": "float",
       "usage_references": 3
@@ -510,7 +510,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 524,
+      "source_line": 528,
       "summary": null,
       "type": "int",
       "usage_references": 3
@@ -1371,7 +1371,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 558,
+      "source_line": 562,
       "summary": null,
       "type": null,
       "usage_references": 5
@@ -1413,7 +1413,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 553,
+      "source_line": 557,
       "summary": null,
       "type": null,
       "usage_references": 3
@@ -1434,7 +1434,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 552,
+      "source_line": 556,
       "summary": null,
       "type": null,
       "usage_references": 5
@@ -1455,7 +1455,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 559,
+      "source_line": 563,
       "summary": null,
       "type": null,
       "usage_references": 5
@@ -1476,7 +1476,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 556,
+      "source_line": 560,
       "summary": null,
       "type": null,
       "usage_references": 5
@@ -1497,7 +1497,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 555,
+      "source_line": 559,
       "summary": null,
       "type": null,
       "usage_references": 5
@@ -1518,7 +1518,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 554,
+      "source_line": 558,
       "summary": null,
       "type": null,
       "usage_references": 5
@@ -1539,7 +1539,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 557,
+      "source_line": 561,
       "summary": null,
       "type": null,
       "usage_references": 3
@@ -1581,7 +1581,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 539,
+      "source_line": 543,
       "summary": "number of outer iterations between convergence and precision diagnostics",
       "type": "int",
       "usage_references": 5
@@ -1602,7 +1602,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 537,
+      "source_line": 541,
       "summary": "disable stall-triggered Gibbs epoch exits and restarts (the default)",
       "type": null,
       "usage_references": 7
@@ -1644,7 +1644,7 @@
       "public_visibility": "normal",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 538,
+      "source_line": 542,
       "summary": "opt in to stall-triggered Gibbs epoch exits and restarts",
       "type": null,
       "usage_references": 16
@@ -1938,7 +1938,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 448,
+      "source_line": 452,
       "summary": null,
       "type": null,
       "usage_references": 8
@@ -1959,7 +1959,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 449,
+      "source_line": 453,
       "summary": null,
       "type": "float",
       "usage_references": 9
@@ -2114,6 +2114,48 @@
     {
       "action": null,
       "category": "method_optional",
+      "default": "None",
+      "deprecation_timeline": null,
+      "dest": "force_retain_p_value",
+      "documentation_target": "expert_help",
+      "flags": [
+        "",
+        "--force-retain-p-value"
+      ],
+      "help": null,
+      "primary_flag": "--force-retain-p-value",
+      "public_visibility": "expert",
+      "replacement": null,
+      "scientific_semantic_impact": "yes",
+      "source_line": 427,
+      "summary": "exempt sample-size-eligible GWAS candidates from inverse-variance QC at or below this selected GWAS p-value after power calibration; either retention flag can qualify",
+      "type": "float",
+      "usage_references": 7
+    },
+    {
+      "action": null,
+      "category": "method_optional",
+      "default": "None",
+      "deprecation_timeline": null,
+      "dest": "force_retain_posterior",
+      "documentation_target": "expert_help",
+      "flags": [
+        "",
+        "--force-retain-posterior"
+      ],
+      "help": null,
+      "primary_flag": "--force-retain-posterior",
+      "public_visibility": "expert",
+      "replacement": null,
+      "scientific_semantic_impact": "yes",
+      "source_line": 426,
+      "summary": "exempt sample-size-eligible GWAS candidates from inverse-variance QC at or above this variant posterior after power calibration; either retention flag can qualify",
+      "type": "float",
+      "usage_references": 7
+    },
+    {
+      "action": null,
+      "category": "method_optional",
       "default": "1",
       "deprecation_timeline": null,
       "dest": "frac_gene_sets_for_prior",
@@ -2148,7 +2190,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 499,
+      "source_line": 503,
       "summary": null,
       "type": null,
       "usage_references": 5
@@ -2169,7 +2211,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 546,
+      "source_line": 550,
       "summary": null,
       "type": null,
       "usage_references": 3
@@ -2631,7 +2673,7 @@
       "public_visibility": "hidden",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 459,
+      "source_line": 463,
       "summary": "combined column for advanced gene-phewas input",
       "type": null,
       "usage_references": 10
@@ -2652,7 +2694,7 @@
       "public_visibility": "hidden",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 455,
+      "source_line": 459,
       "summary": "gene ID column for advanced gene-phewas input",
       "type": null,
       "usage_references": 10
@@ -2673,7 +2715,7 @@
       "public_visibility": "hidden",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 453,
+      "source_line": 457,
       "summary": "input gene-phewas BFS table for advanced phewas workflows",
       "type": null,
       "usage_references": 28
@@ -2694,7 +2736,7 @@
       "public_visibility": "hidden",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 457,
+      "source_line": 461,
       "summary": "log BF column for advanced gene-phewas input",
       "type": null,
       "usage_references": 10
@@ -2715,7 +2757,7 @@
       "public_visibility": "hidden",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 463,
+      "source_line": 467,
       "summary": "phenotype column for advanced gene-phewas input",
       "type": null,
       "usage_references": 10
@@ -2736,7 +2778,7 @@
       "public_visibility": "hidden",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 461,
+      "source_line": 465,
       "summary": "prior column for advanced gene-phewas input",
       "type": null,
       "usage_references": 11
@@ -2757,7 +2799,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 466,
+      "source_line": 470,
       "summary": "gene ID remapping table for advanced gene-phewas ingestion",
       "type": null,
       "usage_references": 10
@@ -2778,7 +2820,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 460,
+      "source_line": 464,
       "summary": "combined column for advanced gene-phewas input",
       "type": null,
       "usage_references": 16
@@ -2799,7 +2841,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 456,
+      "source_line": 460,
       "summary": "gene ID column for advanced gene-phewas input",
       "type": null,
       "usage_references": 19
@@ -2820,7 +2862,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 454,
+      "source_line": 458,
       "summary": "input gene-phewas statistics table for advanced phewas workflows",
       "type": null,
       "usage_references": 95
@@ -2841,7 +2883,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 458,
+      "source_line": 462,
       "summary": "log BF column for advanced gene-phewas input",
       "type": null,
       "usage_references": 16
@@ -2862,7 +2904,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 464,
+      "source_line": 468,
       "summary": "phenotype column for advanced gene-phewas input",
       "type": null,
       "usage_references": 19
@@ -2883,7 +2925,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 462,
+      "source_line": 466,
       "summary": "prior column for advanced gene-phewas input",
       "type": null,
       "usage_references": 15
@@ -3030,7 +3072,7 @@
       "public_visibility": "normal",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 488,
+      "source_line": 492,
       "summary": "threshold in external beta units used for Pr(beta > eps) gene-set summary output",
       "type": "float",
       "usage_references": 5
@@ -3575,7 +3617,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 498,
+      "source_line": 502,
       "summary": "disable Gibbs features from numerical defaults or the selected Gibbs arithmetic (inner-rhat-stable and warm-start-layout default on; inner-centered-variance defaults on for genetic-input Gibbs only); use comma-separated names, repeat the flag, or both; dependent features fall back when prerequisites are absent",
       "type": null,
       "usage_references": 22
@@ -3595,7 +3637,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 497,
+      "source_line": 501,
       "summary": "enable Gibbs features in addition to numerical defaults and the selected Gibbs arithmetic; use comma-separated names, repeat the flag, or both; see docs/GIBBS_OPTIMIZATIONS.md",
       "type": null,
       "usage_references": 24
@@ -3615,7 +3657,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 496,
+      "source_line": 500,
       "summary": "Gibbs arithmetic preset. For GWAS or cached-HuGE Gibbs, omission selects the recommended speed features (portable subset without Numba). Other workflows default to legacy. Set an explicit preset to select its features only, or legacy to restore prior arithmetic.",
       "type": "choice",
       "usage_references": 11
@@ -3678,7 +3720,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 511,
+      "source_line": 515,
       "summary": "run this many independent fixed-controller Gibbs chain batches sequentially and aggregate all effective chains",
       "type": "int",
       "usage_references": 24
@@ -3698,7 +3740,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 484,
+      "source_line": 488,
       "summary": "auto uses 250 discarded + 1000 retained updates for GWAS/cached-HuGE Gibbs unless budget/controller settings are explicit; legacy preserves previous budget resolution; retained selects the fixed qualified schedule; export-qc opts into gene and gene-set R-hat stopping for single-trait GWAS Gibbs; see docs/GIBBS_SAMPLING_DEFAULTS.md",
       "type": "choice",
       "usage_references": 30
@@ -3719,7 +3761,7 @@
       "public_visibility": "normal",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 486,
+      "source_line": 490,
       "summary": "choose whether primary Gibbs outputs use raw common-mask summaries or a single global filtered chain mask",
       "type": "string",
       "usage_references": 6
@@ -3992,7 +4034,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 424,
+      "source_line": 428,
       "summary": "choose the chromosome inverse-variance reference; the default upper-winsorized mean resists a high-information tail, while mean restores legacy behavior",
       "type": "choice",
       "usage_references": 12
@@ -4013,7 +4055,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 425,
+      "source_line": 429,
       "summary": "set the upper winsorization quantile used by the default inverse-variance reference",
       "type": "float",
       "usage_references": 6
@@ -4433,7 +4475,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 450,
+      "source_line": 454,
       "summary": null,
       "type": "float",
       "usage_references": 7
@@ -4538,7 +4580,7 @@
       "public_visibility": "normal",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 506,
+      "source_line": 510,
       "summary": "stop Gibbs once monitored gene-probability MCSE is below this absolute threshold",
       "type": "float",
       "usage_references": 7
@@ -4622,7 +4664,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 426,
+      "source_line": 430,
       "summary": null,
       "type": "float",
       "usage_references": 2
@@ -4664,7 +4706,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 547,
+      "source_line": 551,
       "summary": null,
       "type": "float",
       "usage_references": 3
@@ -4832,7 +4874,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 432,
+      "source_line": 436,
       "summary": "optional maximum burn-in iterations in one epoch",
       "type": "int",
       "usage_references": 13
@@ -4916,7 +4958,7 @@
       "public_visibility": "normal",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 492,
+      "source_line": 496,
       "summary": "maximum outer Gibbs iterations in one epoch (500 by default)",
       "type": "int",
       "usage_references": 42
@@ -4937,7 +4979,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 543,
+      "source_line": 547,
       "summary": null,
       "type": "int",
       "usage_references": 10
@@ -4958,7 +5000,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 491,
+      "source_line": 495,
       "summary": "optional maximum retained post-burn iterations in one epoch",
       "type": "int",
       "usage_references": 9
@@ -4979,7 +5021,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 512,
+      "source_line": 516,
       "summary": "maximum additional Gibbs epochs allowed after stall-triggered exits",
       "type": "int",
       "usage_references": 15
@@ -5000,7 +5042,7 @@
       "public_visibility": "normal",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 508,
+      "source_line": 512,
       "summary": "require the monitored post-burn beta R-hat quantile to fall below this threshold before Gibbs can stop",
       "type": "float",
       "usage_references": 6
@@ -5063,7 +5105,7 @@
       "public_visibility": "normal",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 507,
+      "source_line": 511,
       "summary": "stop Gibbs once active beta MCSE is below this relative threshold",
       "type": "float",
       "usage_references": 7
@@ -5084,7 +5126,7 @@
       "public_visibility": "normal",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 509,
+      "source_line": 513,
       "summary": "require final summarized priors to stay close to the priors implied by summarized corrected betas before Gibbs can stop",
       "type": "float",
       "usage_references": 6
@@ -5105,7 +5147,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 465,
+      "source_line": 469,
       "summary": "minimum value filter for advanced gene-phewas ingestion",
       "type": "float",
       "usage_references": 9
@@ -5231,7 +5273,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 489,
+      "source_line": 493,
       "summary": "minimum burn-in iterations before burn-in may end",
       "type": "int",
       "usage_references": 9
@@ -5273,7 +5315,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 542,
+      "source_line": 546,
       "summary": null,
       "type": "int",
       "usage_references": 10
@@ -5294,7 +5336,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 490,
+      "source_line": 494,
       "summary": "minimum retained post-burn iterations before precision stopping may occur",
       "type": "int",
       "usage_references": 23
@@ -5336,7 +5378,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 471,
+      "source_line": 475,
       "summary": "combined-support column for --multi-y-in",
       "type": null,
       "usage_references": 13
@@ -5378,7 +5420,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 468,
+      "source_line": 472,
       "summary": "gene ID column for --multi-y-in",
       "type": null,
       "usage_references": 12
@@ -5399,7 +5441,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 467,
+      "source_line": 471,
       "summary": "run the current pigean pipeline once per trait from a long-form multi-Y table and append trait-labeled outputs",
       "type": null,
       "usage_references": 61
@@ -5420,7 +5462,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 470,
+      "source_line": 474,
       "summary": "log BF column for --multi-y-in",
       "type": null,
       "usage_references": 10
@@ -5441,7 +5483,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 475,
+      "source_line": 479,
       "summary": "expert override for the number of traits loaded per native multi-Y batch",
       "type": "int",
       "usage_references": 18
@@ -5462,7 +5504,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 469,
+      "source_line": 473,
       "summary": "trait column for --multi-y-in",
       "type": null,
       "usage_references": 12
@@ -5483,7 +5525,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 472,
+      "source_line": 476,
       "summary": "prior-support column for --multi-y-in",
       "type": null,
       "usage_references": 9
@@ -5504,7 +5546,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 473,
+      "source_line": 477,
       "summary": "probability column for --multi-y-in",
       "type": null,
       "usage_references": 15
@@ -5525,7 +5567,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 474,
+      "source_line": 478,
       "summary": "which resolved multi-Y column is used as the beta-stage response: combined (default), log_bf, or prob",
       "type": null,
       "usage_references": 26
@@ -5546,7 +5588,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 477,
+      "source_line": 481,
       "summary": "file of trait labels to exclude from --multi-y-in before batching",
       "type": null,
       "usage_references": 10
@@ -5567,7 +5609,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "no",
-      "source_line": 476,
+      "source_line": 480,
       "summary": "expert beta-mode optimization: process traits in each --multi-y-in batch as parallel beta problems",
       "type": null,
       "usage_references": 23
@@ -5630,7 +5672,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 443,
+      "source_line": 447,
       "summary": null,
       "type": null,
       "usage_references": 3
@@ -5840,7 +5882,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 436,
+      "source_line": 440,
       "summary": null,
       "type": null,
       "usage_references": 3
@@ -5882,7 +5924,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 446,
+      "source_line": 450,
       "summary": null,
       "type": null,
       "usage_references": 2
@@ -5903,7 +5945,7 @@
       "public_visibility": "normal",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 503,
+      "source_line": 507,
       "summary": "disable warm-starting and restart outer Gibbs updates from default initialization each iteration",
       "type": null,
       "usage_references": 5
@@ -5924,7 +5966,7 @@
       "public_visibility": "normal",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 510,
+      "source_line": 514,
       "summary": "number of parallel outer Gibbs chains to run",
       "type": "int",
       "usage_references": 27
@@ -5945,7 +5987,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 544,
+      "source_line": 548,
       "summary": null,
       "type": "int",
       "usage_references": 12
@@ -5987,7 +6029,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 485,
+      "source_line": 489,
       "summary": null,
       "type": "int",
       "usage_references": 2
@@ -6511,7 +6553,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 495,
+      "source_line": 499,
       "summary": "arithmetic for annotation ingestion and initial marginal regressions only; defaults to grouped-regression for genetic-input Gibbs and legacy otherwise; use legacy to opt out; corrections and the Gibbs engine are unchanged",
       "type": "choice",
       "usage_references": 10
@@ -6616,7 +6658,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 494,
+      "source_line": 498,
       "summary": null,
       "type": "float",
       "usage_references": 6
@@ -6637,10 +6679,52 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 545,
+      "source_line": 549,
       "summary": null,
       "type": "float",
       "usage_references": 3
+    },
+    {
+      "action": null,
+      "category": "method_optional",
+      "default": "5e-08",
+      "deprecation_timeline": null,
+      "dest": "regional_retain_p_value",
+      "documentation_target": "expert_help",
+      "flags": [
+        "",
+        "--regional-retain-p-value"
+      ],
+      "help": null,
+      "primary_flag": "--regional-retain-p-value",
+      "public_visibility": "expert",
+      "replacement": null,
+      "scientific_semantic_impact": "yes",
+      "source_line": 424,
+      "summary": "maximum GWAS p-value for both a sample-size-eligible rescued variant and its strictly passing regional anchor; zero disables regional rescue",
+      "type": "float",
+      "usage_references": 7
+    },
+    {
+      "action": null,
+      "category": "method_optional",
+      "default": "250000",
+      "deprecation_timeline": null,
+      "dest": "regional_retain_window_bp",
+      "documentation_target": "expert_help",
+      "flags": [
+        "",
+        "--regional-retain-window-bp"
+      ],
+      "help": null,
+      "primary_flag": "--regional-retain-window-bp",
+      "public_visibility": "expert",
+      "replacement": null,
+      "scientific_semantic_impact": "yes",
+      "source_line": 425,
+      "summary": "maximum same-chromosome distance in bases from a strictly passing significant variant for regional rescue",
+      "type": "int",
+      "usage_references": 6
     },
     {
       "action": "store_true",
@@ -7036,7 +7120,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 429,
+      "source_line": 433,
       "summary": null,
       "type": "float",
       "usage_references": 4
@@ -7057,7 +7141,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 428,
+      "source_line": 432,
       "summary": null,
       "type": "float",
       "usage_references": 2
@@ -7078,7 +7162,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 427,
+      "source_line": 431,
       "summary": null,
       "type": "float",
       "usage_references": 2
@@ -7099,7 +7183,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 480,
+      "source_line": 484,
       "summary": "simulation-only noise scale for generated log Bayes factors",
       "type": "float",
       "usage_references": 5
@@ -7120,7 +7204,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 481,
+      "source_line": 485,
       "summary": "simulation-only: constrain synthetic effects to positive values",
       "type": null,
       "usage_references": 5
@@ -7141,7 +7225,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 439,
+      "source_line": 443,
       "summary": null,
       "type": "float",
       "usage_references": 3
@@ -7162,7 +7246,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 437,
+      "source_line": 441,
       "summary": null,
       "type": "float",
       "usage_references": 2
@@ -7183,7 +7267,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 438,
+      "source_line": 442,
       "summary": null,
       "type": "float",
       "usage_references": 2
@@ -7204,7 +7288,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 435,
+      "source_line": 439,
       "summary": null,
       "type": null,
       "usage_references": 3
@@ -7225,7 +7309,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 534,
+      "source_line": 538,
       "summary": null,
       "type": "float",
       "usage_references": 3
@@ -7246,7 +7330,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 533,
+      "source_line": 537,
       "summary": null,
       "type": "float",
       "usage_references": 3
@@ -7267,7 +7351,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 532,
+      "source_line": 536,
       "summary": null,
       "type": "int",
       "usage_references": 3
@@ -7288,7 +7372,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 515,
+      "source_line": 519,
       "summary": null,
       "type": "int",
       "usage_references": 7
@@ -7309,7 +7393,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 536,
+      "source_line": 540,
       "summary": null,
       "type": "float",
       "usage_references": 3
@@ -7330,7 +7414,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 535,
+      "source_line": 539,
       "summary": null,
       "type": "int",
       "usage_references": 3
@@ -7351,7 +7435,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 531,
+      "source_line": 535,
       "summary": null,
       "type": "int",
       "usage_references": 3
@@ -7372,7 +7456,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 516,
+      "source_line": 520,
       "summary": "quantile across monitored effects and genes used for precision stopping",
       "type": "float",
       "usage_references": 4
@@ -7393,7 +7477,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 529,
+      "source_line": 533,
       "summary": null,
       "type": "float",
       "usage_references": 3
@@ -7414,7 +7498,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 517,
+      "source_line": 521,
       "summary": "number of consecutive passing precision checks required to stop",
       "type": "int",
       "usage_references": 7
@@ -7435,7 +7519,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 528,
+      "source_line": 532,
       "summary": null,
       "type": "int",
       "usage_references": 3
@@ -7456,7 +7540,7 @@
       "public_visibility": "normal",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 520,
+      "source_line": 524,
       "summary": "tighten Gibbs stopping thresholds relative to the default lenient preset",
       "type": null,
       "usage_references": 9
@@ -7498,7 +7582,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 447,
+      "source_line": 451,
       "summary": null,
       "type": "float",
       "usage_references": 4
@@ -7540,7 +7624,7 @@
       "public_visibility": "normal",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 493,
+      "source_line": 497,
       "summary": "maximum outer Gibbs iterations across all epochs; follows --max-num-iter by default",
       "type": "int",
       "usage_references": 16
@@ -7666,7 +7750,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 521,
+      "source_line": 525,
       "summary": null,
       "type": null,
       "usage_references": 7
@@ -7687,7 +7771,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 548,
+      "source_line": 552,
       "summary": null,
       "type": null,
       "usage_references": 3
@@ -7708,7 +7792,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 501,
+      "source_line": 505,
       "summary": "feed mean inner betas into outer Gibbs updates; if both feedback flags are supplied, the last wins; does not select an iteration budget",
       "type": null,
       "usage_references": 10
@@ -7729,7 +7813,7 @@
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 500,
+      "source_line": 504,
       "summary": "feed sampled inner betas into outer Gibbs updates (default for GWAS and cached-HuGE Gibbs inputs)",
       "type": null,
       "usage_references": 9
@@ -7771,7 +7855,7 @@
       "public_visibility": "normal",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 502,
+      "source_line": 506,
       "summary": "reuse previous-iteration beta state when warm-starting outer Gibbs updates",
       "type": null,
       "usage_references": 4
@@ -7834,7 +7918,7 @@
       "public_visibility": "normal",
       "replacement": null,
       "scientific_semantic_impact": "yes",
-      "source_line": 487,
+      "source_line": 491,
       "summary": "append globally filtered Gibbs sensitivity columns to gene-set outputs without changing the primary raw summary",
       "type": null,
       "usage_references": 4
@@ -7883,7 +7967,7 @@
     }
   ],
   "visibilities": {
-    "expert": 331,
+    "expert": 335,
     "hidden": 9,
     "normal": 35
   }

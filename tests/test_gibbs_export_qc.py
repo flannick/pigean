@@ -35,6 +35,8 @@ def test_export_qc_cli_budget_and_default_scope():
     assert o["gibbs_reruns"] == 1 and o["max_num_restarts"] == 0 and o["disable_stall_detection"]
     assert o["output_detail"] == "full"
     assert o["min_n_ratio"] == o["min_gwas_inverse_variance_ratio"] == .5
+    assert (o["regional_retain_p_value"], o["regional_retain_window_bp"]) == (5e-8, 250000)
+    assert o["force_retain_p_value"] is None and o["force_retain_posterior"] is None
 
 
 def test_export_qc_custom_cap_does_not_change_filters():
