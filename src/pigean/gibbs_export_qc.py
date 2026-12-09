@@ -43,6 +43,7 @@ def _export_panels(state, sums, moments):
 class ExportQCStop:
     def __init__(self):
         self.streak = 0
+        self.first_passing_draw = None
         self.outcome = None
 
     def decide(self, draws, cap, gene, gene_set):
@@ -50,7 +51,12 @@ class ExportQCStop:
         passed = all(n == target and q is not None and q <= MAX_RHAT
                      for (q, n), target in zip(values, (GENE_PANEL, SET_PANEL), strict=True))
         self.streak = self.streak + 1 if passed else 0
-        confirmed = self.streak >= PATIENCE
+        if self.streak == 1:
+            self.first_passing_draw = draws
+        elif not passed:
+            self.first_passing_draw = None
+        # An off-grid cap can be as little as one draw after the first pass.
+        confirmed = self.streak >= PATIENCE and draws - self.first_passing_draw >= (PATIENCE - 1) * INTERVAL
         if draws == cap:
             self.outcome = "cap_passed" if passed else "cap_flagged"
         elif confirmed:

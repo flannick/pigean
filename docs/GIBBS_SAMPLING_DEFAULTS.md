@@ -48,7 +48,7 @@ Use `--gibbs-schedule export-qc` for single-trait `--gwas-in` Gibbs runs. This p
 
 The default cap for this opt-in schedule is 6,000 retained updates; override it with `--max-num-post-burn-in`. Use unfiltered full output, universe gene scope, and raw-chain summaries. Unless explicitly specified, output detail becomes `full`. This schedule uses one epoch and does not support rerun bundles. It does not change the GWAS or annotation filters. The ordinary `auto` and `retained` defaults are unchanged.
 
-The parameter output records `gibbs_export_qc_status` (`passed_early`, `cap_passed`, or `cap_flagged`) with the final panel quantiles, number measured, actual retained count, and whether the two-check rule was confirmed. `cap_passed` means both panels passed at the final checkpoint, even if the pass was not confirmed twice. This is a sampling flag, not a statement about GWAS variant retention or a guarantee of stable ranks.
+The parameter output records `gibbs_export_qc_status` (`passed_early`, `cap_passed`, or `cap_flagged`) with the final panel quantiles, number measured, actual retained count, and whether the two-check rule was confirmed. `cap_passed` means both panels passed at the final checkpoint, even if only the final checkpoint passed. Confirmation requires two passing checks at least 250 retained updates apart, including when the cap falls between scheduled checks. This is a sampling flag, not a statement about GWAS variant retention or a guarantee of stable ranks.
 
 ## Qualification and limits
 

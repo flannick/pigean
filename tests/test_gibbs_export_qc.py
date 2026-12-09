@@ -97,4 +97,5 @@ def test_checkpoints_honor_floor_and_measure_an_off_grid_cap(monkeypatch):
     assert len(log) == 2
     assert recorded["gibbs_export_qc_status"] == "cap_passed"
     assert recorded["gibbs_export_qc_retained"] == 1100
-    assert recorded["gibbs_export_qc_confirmed"]
+    assert recorded["gibbs_export_qc_pass_streak"] == 2
+    assert not recorded["gibbs_export_qc_confirmed"]
