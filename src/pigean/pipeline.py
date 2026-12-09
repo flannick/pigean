@@ -179,6 +179,7 @@ def run_main_priors_stage(services, state, options, mode_state):
 def build_main_gibbs_stage_config(options):
     return GibbsStageConfig(
         run_kwargs=dict(
+            **({"export_qc_stop": True} if getattr(options, "gibbs_schedule_resolved", None) == "export-qc" else {}),
             max_num_iter=options.max_num_iter,
             total_num_iter=options.total_num_iter_gibbs,
             gibbs_reruns=options.gibbs_reruns,

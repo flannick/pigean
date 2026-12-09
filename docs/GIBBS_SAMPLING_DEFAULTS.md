@@ -42,6 +42,14 @@ The independently controlled arithmetic optimizations are described in [Gibbs op
 
 Remove conflicting old iteration flags when selecting `retained`.
 
+## Opt-in export-QC stopping
+
+Use `--gibbs-schedule export-qc` for single-trait `--gwas-in` Gibbs runs. This preserves the 250 discarded updates and starts checking at 1,000 retained updates per chain. Both the top-200 gene `combined_r_hat` panel and the top-20 positive retained gene-set `beta_r_hat` panel must have all values available and q90 at most 1.25 at two consecutive checks, 250 updates apart. Panels are ranked by the corresponding exported `combined` and `beta` scores at each check. A final check is performed at the cap. Native precision and stall controls do not stop this schedule.
+
+The default cap for this opt-in schedule is 6,000 retained updates; override it with `--max-num-post-burn-in`. Use unfiltered full output, universe gene scope, and raw-chain summaries. Unless explicitly specified, output detail becomes `full`. This schedule uses one epoch and does not support rerun bundles. It does not change the GWAS or annotation filters. The ordinary `auto` and `retained` defaults are unchanged.
+
+The parameter output records `gibbs_export_qc_status` (`passed_early`, `cap_passed`, or `cap_flagged`) with the final panel quantiles, number measured, actual retained count, and whether the two-check rule was confirmed. `cap_passed` means both panels passed at the final checkpoint, even if the pass was not confirmed twice. This is a sampling flag, not a statement about GWAS variant retention or a guarantee of stable ranks.
+
 ## Qualification and limits
 
 Qualification compared two independent RNG histories (seeds 12 and 13) for each of T2D, CAD, Asthma and NAFLD, using six annotation libraries: mouse 2024, MSigDB without high-power sets, MeSH, human OCR, STRING without text at medium confidence, and sparse small PoPS. Main was pinned at `8d3f5bc`; the qualification checkout `6e5611c` adds an explicit mean-feedback selector. Within each history, the prepared native state and RNG matched between arms. Ten outer slots within a history are coupled; they are not ten independent initialized runs.

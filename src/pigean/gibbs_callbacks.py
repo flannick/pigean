@@ -7,9 +7,11 @@ import numpy as np
 
 from . import gibbs as pigean_gibbs
 from .gibbs import GibbsOrchestrationCallbacks
+from .gibbs_export_qc import ExportQCStop
 
 
-def build_gibbs_callbacks(legacy_module, *, open_gz_fn, log_fn, bail_fn, info_level):
+def build_gibbs_callbacks(legacy_module, *, open_gz_fn, log_fn, bail_fn, info_level, export_qc_stop=False):
+    export_qc = ExportQCStop() if export_qc_stop else None
     def _fmt_elapsed(seconds):
         return "%.2fs" % seconds
 
@@ -161,6 +163,9 @@ def build_gibbs_callbacks(legacy_module, *, open_gz_fn, log_fn, bail_fn, info_le
                 "iterations_run_this_epoch": iterations_run_this_epoch,
                 "should_continue": True,
             }
+
+        if export_qc is not None and export_qc.outcome is None:
+            raise RuntimeError("Export-QC Gibbs attempt finished without a stopping result")
 
         assert np.all(epoch_sums["num_sum_Y_m"] > 0)
         assert np.all(epoch_sums["num_sum_beta_m"] > 0)
@@ -400,10 +405,13 @@ def build_gibbs_callbacks(legacy_module, *, open_gz_fn, log_fn, bail_fn, info_le
         )
         legacy_module._apply_gibbs_burn_in_control_update(epoch_control=epoch_control, burn_in_update=burn_in_update)
 
+        cap = progress_context["max_num_post_burn_in_for_epoch"]
+        # Collect native diagnostics without letting them stop the export-QC schedule.
+        native_minimum = cap + 1 if export_qc is not None else progress_context["min_num_post_burn_in_for_epoch"]
         post_burn_update = legacy_module._update_gibbs_post_burn_state(
             state=state,
-            max_num_post_burn_in_for_epoch=progress_context["max_num_post_burn_in_for_epoch"],
-            min_num_post_burn_in_for_epoch=progress_context["min_num_post_burn_in_for_epoch"],
+            max_num_post_burn_in_for_epoch=cap,
+            min_num_post_burn_in_for_epoch=native_minimum,
             epoch_max_num_iter=progress_context["epoch_max_num_iter"],
             diag_every=iteration_progress_config["diag_every"],
             post_burn_diag_config=iteration_progress_config["post_burn_diag_config"],
@@ -417,6 +425,10 @@ def build_gibbs_callbacks(legacy_module, *, open_gz_fn, log_fn, bail_fn, info_le
             full_betas_mean_m=progress_context["full_betas_mean_m"],
             full_postp_sample_m=progress_context["full_postp_sample_m"],
         )
+        if export_qc is not None and not epoch_control["in_burn_in"]:
+            draws = int(np.min(epoch_sums["num_sum_Y_m"]))
+            if export_qc.evaluate(state, epoch_sums, legacy_module, draws=draws, cap=cap, log=log_fn, info_level=info_level):
+                post_burn_update["done"] = True
 
         progress_update = legacy_module._finalize_gibbs_iteration_progress(
             state=state,

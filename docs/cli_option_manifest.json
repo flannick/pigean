@@ -3681,7 +3681,7 @@
       "source_line": 511,
       "summary": "run this many independent fixed-controller Gibbs chain batches sequentially and aggregate all effective chains",
       "type": "int",
-      "usage_references": 23
+      "usage_references": 24
     },
     {
       "action": null,
@@ -3693,15 +3693,15 @@
       "flags": [
         "--gibbs-schedule"
       ],
-      "help": "auto uses 250 discarded + 1000 retained updates for GWAS/cached-HuGE Gibbs unless budget/controller settings are explicit; legacy preserves previous budget resolution; retained selects the fixed qualified schedule; independent of beta feedback; see docs/GIBBS_SAMPLING_DEFAULTS.md",
+      "help": "auto uses 250 discarded + 1000 retained updates for GWAS/cached-HuGE Gibbs unless budget/controller settings are explicit; legacy preserves previous budget resolution; retained selects the fixed qualified schedule; export-qc opts into gene and gene-set R-hat stopping for single-trait GWAS Gibbs; see docs/GIBBS_SAMPLING_DEFAULTS.md",
       "primary_flag": "--gibbs-schedule",
       "public_visibility": "expert",
       "replacement": null,
       "scientific_semantic_impact": "yes",
       "source_line": 484,
-      "summary": "auto uses 250 discarded + 1000 retained updates for GWAS/cached-HuGE Gibbs unless budget/controller settings are explicit; legacy preserves previous budget resolution; retained selects the fixed qualified schedule; independent of beta feedback; see docs/GIBBS_SAMPLING_DEFAULTS.md",
+      "summary": "auto uses 250 discarded + 1000 retained updates for GWAS/cached-HuGE Gibbs unless budget/controller settings are explicit; legacy preserves previous budget resolution; retained selects the fixed qualified schedule; export-qc opts into gene and gene-set R-hat stopping for single-trait GWAS Gibbs; see docs/GIBBS_SAMPLING_DEFAULTS.md",
       "type": "choice",
-      "usage_references": 21
+      "usage_references": 30
     },
     {
       "action": null,
@@ -3974,7 +3974,7 @@
       "source_line": 143,
       "summary": "load GWAS summary statistics as the primary HuGE input",
       "type": null,
-      "usage_references": 101
+      "usage_references": 110
     },
     {
       "action": null,
@@ -4961,7 +4961,7 @@
       "source_line": 491,
       "summary": "optional maximum retained post-burn iterations in one epoch",
       "type": "int",
-      "usage_references": 6
+      "usage_references": 9
     },
     {
       "action": null,
@@ -5192,7 +5192,7 @@
       "source_line": 423,
       "summary": "exclude variants whose inverse variance is below this fraction of the chromosome reference; set to 0 to disable",
       "type": "float",
-      "usage_references": 9
+      "usage_references": 10
     },
     {
       "action": null,
@@ -5297,7 +5297,7 @@
       "source_line": 490,
       "summary": "minimum retained post-burn iterations before precision stopping may occur",
       "type": "int",
-      "usage_references": 22
+      "usage_references": 23
     },
     {
       "action": null,
@@ -5927,7 +5927,7 @@
       "source_line": 510,
       "summary": "number of parallel outer Gibbs chains to run",
       "type": "int",
-      "usage_references": 26
+      "usage_references": 27
     },
     {
       "action": null,
@@ -6032,7 +6032,7 @@
       "source_line": 295,
       "summary": "choose output table detail level: main for curated scientific columns, full for the legacy wide tables, debug for future investigation-only additions",
       "type": null,
-      "usage_references": 17
+      "usage_references": 18
     },
     {
       "action": "append",
@@ -6535,7 +6535,7 @@
       "source_line": 326,
       "summary": "print the fully resolved mode/options JSON and exit",
       "type": null,
-      "usage_references": 133
+      "usage_references": 134
     },
     {
       "action": null,
