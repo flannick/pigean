@@ -62,7 +62,7 @@ def test_incompatible_options_are_rejected(flags, message):
 
 
 def test_two_qualifying_checks_and_reset():
-    controller = ExportQCStop()
+    controller = ExportQCStop(15000, 500)
     passed = ((1.25, 200), (1.25, 20))
     assert controller.decide(1000, 6000, *passed)["pass_streak"] == 1
     assert controller.decide(1250, 6000, passed[0], (1.20, 19))["pass_streak"] == 0
@@ -71,9 +71,9 @@ def test_two_qualifying_checks_and_reset():
 
 
 def test_cap_classifies_both_outcomes_without_calling_them_early():
-    result = ExportQCStop().decide(1000, 1000, (1.25, 200), (1.25, 20))
+    result = ExportQCStop(15000, 500).decide(1000, 1000, (1.25, 200), (1.25, 20))
     assert result["status"] == "cap_passed" and not result["confirmed"]
-    result = ExportQCStop().decide(1000, 1000, (1.26, 200), (1.22, 20))
+    result = ExportQCStop(15000, 500).decide(1000, 1000, (1.26, 200), (1.22, 20))
     assert result["status"] == "cap_flagged" and not result["passed"]
 
 
@@ -90,7 +90,7 @@ def test_checkpoints_honor_floor_and_measure_an_off_grid_cap(monkeypatch):
     recorded = {}
     state = SimpleNamespace(_record_param=lambda key, val, **kw: recorded.update({key: val}))
     log = []
-    controller = ExportQCStop()
+    controller = ExportQCStop(15000, 500)
     for draws in (999, 1000, 1099, 1100):
         assert not controller.evaluate(state, {}, None, draws=draws, cap=1100,
                                           log=lambda line, level: log.append(line), info_level=0)
@@ -99,3 +99,28 @@ def test_checkpoints_honor_floor_and_measure_an_off_grid_cap(monkeypatch):
     assert recorded["gibbs_export_qc_retained"] == 1100
     assert recorded["gibbs_export_qc_pass_streak"] == 2
     assert not recorded["gibbs_export_qc_confirmed"]
+
+@pytest.mark.parametrize("n_genes,n_sets,eligible_sets,missing_gene,expected_pass", [
+    (12, 8, 8, False, True),
+    (12, 8, 7, False, False),
+    (12, 8, 8, True, False),
+    (12, 500, 8, False, False),
+    (0, 8, 8, False, False),
+    (12, 0, 0, False, False),
+])
+def test_model_sized_panels(n_genes, n_sets, eligible_sets, missing_gene, expected_pass):
+    controller = ExportQCStop(n_genes, n_sets)
+    gene_scores = np.ones(n_genes)
+    gene_rhats = np.ones(n_genes)
+    if missing_gene:
+        gene_rhats[0] = np.nan
+    set_scores = np.zeros(n_sets)
+    set_scores[:eligible_sets] = 1
+    genes = _panel_q90(gene_scores, gene_rhats, controller.gene_target)
+    sets = _panel_q90(set_scores, np.ones(n_sets), controller.set_target, positive=True)
+    controller.decide(1000, 2000, genes, sets)
+    result = controller.decide(1250, 2000, genes, sets)
+    assert result["gene_target"] == n_genes
+    assert result["set_target"] == min(n_sets, 20)
+    assert result["confirmed"] == expected_pass
+    assert (result["status"] == "passed_early") == expected_pass

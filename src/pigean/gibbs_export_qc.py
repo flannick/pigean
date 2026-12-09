@@ -25,7 +25,7 @@ def _panel_q90(scores, rhats, size, *, positive=False):
     return (float(np.quantile(finite, .9)) if len(finite) else None), len(finite)
 
 
-def _export_panels(state, sums, moments):
+def _export_panels(state, sums, moments, gene_target, set_target):
     def scores_and_rhat(key, squared, count):
         totals, counts = sums[key], sums[count]
         if totals.shape[0] < 2 or np.any(counts <= 1):
@@ -36,20 +36,22 @@ def _export_panels(state, sums, moments):
 
     combined, gene_rhat = scores_and_rhat("sum_log_po_raws_m", "sum_log_po_raws2_m", "num_sum_Y_m")
     beta, beta_rhat = scores_and_rhat("sum_betas_m", "sum_betas2_m", "num_sum_beta_m")
-    return (_panel_q90(combined - state.background_log_bf, gene_rhat, GENE_PANEL),
-            _panel_q90(beta / state.scale_factors, beta_rhat, SET_PANEL, positive=True))
+    return (_panel_q90(combined - state.background_log_bf, gene_rhat, gene_target),
+            _panel_q90(beta / state.scale_factors, beta_rhat, set_target, positive=True))
 
 
 class ExportQCStop:
-    def __init__(self):
+    def __init__(self, num_genes, num_gene_sets):
+        self.gene_target = min(GENE_PANEL, num_genes)
+        self.set_target = min(SET_PANEL, num_gene_sets)
         self.streak = 0
         self.first_passing_draw = None
         self.outcome = None
 
     def decide(self, draws, cap, gene, gene_set):
         values = (gene, gene_set)
-        passed = all(n == target and q is not None and q <= MAX_RHAT
-                     for (q, n), target in zip(values, (GENE_PANEL, SET_PANEL), strict=True))
+        passed = all(0 < n == target and q is not None and q <= MAX_RHAT
+                     for (q, n), target in zip(values, (self.gene_target, self.set_target), strict=True))
         self.streak = self.streak + 1 if passed else 0
         if self.streak == 1:
             self.first_passing_draw = draws
@@ -61,14 +63,14 @@ class ExportQCStop:
             self.outcome = "cap_passed" if passed else "cap_flagged"
         elif confirmed:
             self.outcome = "passed_early"
-        return dict(retained=draws, gene_q90=gene[0], gene_measured=gene[1],
-                    set_q90=gene_set[0], set_measured=gene_set[1], passed=passed,
+        return dict(retained=draws, gene_q90=gene[0], gene_measured=gene[1], gene_target=self.gene_target,
+                    set_q90=gene_set[0], set_measured=gene_set[1], set_target=self.set_target, passed=passed,
                     pass_streak=self.streak, confirmed=confirmed, status=self.outcome)
 
     def evaluate(self, state, sums, moments, *, draws, cap, log, info_level):
         if draws < START or (draws != cap and (draws - START) % INTERVAL):
             return False
-        gene, gene_set = _export_panels(state, sums, moments)
+        gene, gene_set = _export_panels(state, sums, moments, self.gene_target, self.set_target)
         result = self.decide(draws, cap, gene, gene_set)
         log("Export QC checkpoint: " + json.dumps(result, allow_nan=False), info_level)
         if self.outcome is not None:

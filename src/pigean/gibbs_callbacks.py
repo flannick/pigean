@@ -11,7 +11,8 @@ from .gibbs_export_qc import ExportQCStop
 
 
 def build_gibbs_callbacks(legacy_module, *, open_gz_fn, log_fn, bail_fn, info_level, export_qc_stop=False):
-    export_qc = ExportQCStop() if export_qc_stop else None
+    export_qc = None
+
     def _fmt_elapsed(seconds):
         return "%.2fs" % seconds
 
@@ -84,6 +85,7 @@ def build_gibbs_callbacks(legacy_module, *, open_gz_fn, log_fn, bail_fn, info_le
         epoch_aggregates,
         num_p_increases,
     ):
+        nonlocal export_qc
         epoch_state = legacy_module._initialize_gibbs_epoch_state(
             state,
             num_chains,
@@ -92,6 +94,9 @@ def build_gibbs_callbacks(legacy_module, *, open_gz_fn, log_fn, bail_fn, info_le
             max_mb_X_h,
             log_fun,
         )
+        if export_qc_stop:
+            export_qc = ExportQCStop(epoch_state["sum_log_po_raws_m"].shape[1],
+                                     epoch_state["sum_betas_m"].shape[1])
         return {
             "full_betas_m_shape": epoch_state["full_betas_m_shape"],
             "epoch_control": legacy_module._initialize_gibbs_epoch_control_state(epoch_state),
