@@ -5,14 +5,14 @@ Do not edit manually; run `scripts/generate_cli_manifest.py`.
 
 ## Summary
 
-- Total options: `375`
+- Total options: `379`
 - `method_required`: `20`
-- `method_optional`: `205`
+- `method_optional`: `209`
 - `engineering`: `121`
 - `experimental`: `2`
 - `compat_alias`: `19`
 - `debug_only`: `8`
-- visibility `expert`: `331`
+- visibility `expert`: `335`
 - visibility `hidden`: `9`
 - visibility `normal`: `35`
 
@@ -92,6 +92,8 @@ Do not edit manually; run `scripts/generate_cli_manifest.py`.
 | `--first-for-hyper` | `expert` | `yes` | `expert_help` | `first_for_hyper` | `-` | - |
 | `--first-for-sigma-cond` | `expert` | `yes` | `expert_help` | `first_for_sigma_cond` | `-` | - |
 | `--first-max-p-for-hyper` | `expert` | `yes` | `expert_help` | `first_max_p_for_hyper` | `-` | - |
+| `--force-retain-p-value` | `expert` | `yes` | `expert_help` | `force_retain_p_value` | `None` | exempt sample-size-eligible GWAS candidates from inverse-variance QC at or below this selected GWAS p-value after power calibration; either retention flag can qualify |
+| `--force-retain-posterior` | `expert` | `yes` | `expert_help` | `force_retain_posterior` | `None` | exempt sample-size-eligible GWAS candidates from inverse-variance QC at or above this variant posterior after power calibration; either retention flag can qualify |
 | `--frac-gene-sets-for-prior` | `expert` | `yes` | `expert_help` | `frac_gene_sets_for_prior` | `1` | - |
 | `--gauss-seidel` | `expert` | `yes` | `expert_help` | `gauss_seidel` | `-` | - |
 | `--gauss-seidel-betas` | `expert` | `yes` | `expert_help` | `gauss_seidel_betas` | `-` | - |
@@ -111,7 +113,7 @@ Do not edit manually; run `scripts/generate_cli_manifest.py`.
 | `--gibbs-disable` | `expert` | `yes` | `expert_help` | `gibbs_disable` | `None` | disable Gibbs features from numerical defaults or the selected Gibbs arithmetic (inner-rhat-stable and warm-start-layout default on; inner-centered-variance defaults on for genetic-input Gibbs only); use comma-separated names, repeat the flag, or both; dependent features fall back when prerequisites are absent |
 | `--gibbs-enable` | `expert` | `yes` | `expert_help` | `gibbs_enable` | `None` | enable Gibbs features in addition to numerical defaults and the selected Gibbs arithmetic; use comma-separated names, repeat the flag, or both; see docs/GIBBS_OPTIMIZATIONS.md |
 | `--gibbs-engine` | `expert` | `yes` | `expert_help` | `gibbs_engine` | `None` | Gibbs arithmetic preset. For GWAS or cached-HuGE Gibbs, omission selects the recommended speed features (portable subset without Numba). Other workflows default to legacy. Set an explicit preset to select its features only, or legacy to restore prior arithmetic. |
-| `--gibbs-schedule` | `expert` | `yes` | `expert_help` | `gibbs_schedule` | `auto` | auto uses 250 discarded + 1000 retained updates for GWAS/cached-HuGE Gibbs unless budget/controller settings are explicit; legacy preserves previous budget resolution; retained selects the fixed qualified schedule; independent of beta feedback; see docs/GIBBS_SAMPLING_DEFAULTS.md |
+| `--gibbs-schedule` | `expert` | `yes` | `expert_help` | `gibbs_schedule` | `auto` | auto selects export-qc adaptive R-hat stopping for compatible single-trait GWAS Gibbs, retained for other genetic-input Gibbs, and legacy for explicit custom budgets or other inputs; retained fixes 1000 retained draws; see docs/GIBBS_SAMPLING_DEFAULTS.md |
 | `--gwas-detect-high-power` | `expert` | `yes` | `expert_help` | `gwas_detect_high_power` | `100` | - |
 | `--gwas-detect-low-power` | `expert` | `yes` | `expert_help` | `gwas_detect_low_power` | `10` | - |
 | `--gwas-detect-no-adjust-huge` | `expert` | `yes` | `expert_help` | `gwas_detect_adjust_huge` | `True` | - |
@@ -200,6 +202,8 @@ Do not edit manually; run `scripts/generate_cli_manifest.py`.
 | `--prune-gene-sets` | `expert` | `yes` | `expert_help` | `prune_gene_sets` | `None` | - |
 | `--r-threshold-burn-in` | `expert` | `yes` | `expert_help` | `r_threshold_burn_in` | `1.1` | - |
 | `--r-threshold-burn-in-betas` | `expert` | `yes` | `expert_help` | `r_threshold_burn_in_betas` | `1.01` | - |
+| `--regional-retain-p-value` | `expert` | `yes` | `expert_help` | `regional_retain_p_value` | `5e-08` | maximum GWAS p-value for both a sample-size-eligible rescued variant and its strictly passing regional anchor; zero disables regional rescue |
+| `--regional-retain-window-bp` | `expert` | `yes` | `expert_help` | `regional_retain_window_bp` | `250000` | maximum same-chromosome distance in bases from a strictly passing significant variant for regional rescue |
 | `--retain-all-beta-uncorrected` | `expert` | `yes` | `advanced_workflows` | `retain_all_beta_uncorrected` | `False` | for pure betas runs, preserve independent beta_uncorrected for gene sets dropped only by the expensive max-num-gene-sets cap |
 | `--run-phewas` | `expert` | `yes` | `advanced_workflows` | `run_phewas` | `False` | deprecated expert: run the legacy gene-level PheWAS output stage |
 | `--s2g-normalize-values` | `expert` | `yes` | `expert_help` | `s2g_normalize_values` | `None` | - |

@@ -69,14 +69,20 @@ PIGEAN infers every recognized GWAS column that was not named explicitly, even w
 
 When beta and an observed SE are available, PIGEAN reconstructs Z as `beta / SE`; p is used to reconstruct Z only when that observed pair is incomplete. Reported N is kept separately for sample-size and missingness QC and is not substituted for effect uncertainty. A negative SE is invalid as an uncertainty measure: PIGEAN emits an aggregate warning and uses its absolute magnitude. This preserves a usable uncertainty value while making potentially mislabelled signed-statistic columns visible to the user.
 
-The two variant-QC controls have separate meanings:
+GWAS variant QC uses the following controls.
 
 | Flag | Meaning |
 |---|---|
 | `--min-n-ratio` | Exclude variants whose reported N is below this fraction of the chromosome mean. The default is `0.5`. If no N column or scalar N is available, inverse SE squared is retained as a compatibility fallback. Set to `0` to disable this gate. |
 | `--min-gwas-inverse-variance-ratio` | When an observed SE is available, exclude variants whose inverse variance, `1 / SE^2`, is below this fraction of the chromosome reference. The default is `0.5`; set it to `0` to disable this gate. Reconstructed SE values are not eligible for this separate gate. |
+| `--regional-retain-p-value` | Default `5e-8`. A sample-size-eligible variant that fails observed-SE QC may be recovered if its selected GWAS P and that of a nearby strict-passing anchor are both at or below this threshold. Set to `0` for strict filtering. |
+| `--regional-retain-window-bp` | Maximum distance from the anchor on the same chromosome, inclusive (default `250000` bases). Recovered variants cannot seed further windows. |
+| `--force-retain-posterior` | Optional minimum calibrated variant association posterior (inclusive) for retaining a GWAS candidate that fails inverse-variance QC. |
+| `--force-retain-p-value` | Optional maximum selected GWAS p-value (inclusive) for the same exemption. When both thresholds are supplied, meeting either one suffices. |
 | `--gwas-inverse-variance-reference` | Choose the chromosome reference. The default, `winsorized_mean`, caps inverse variances at their chromosome 90th percentile before taking the mean, so a small high-information tail cannot make the large-SE cutoff overly aggressive. Use `mean` to restore the earlier arithmetic-mean rule. |
 | `--gwas-inverse-variance-reference-quantile` | Set the upper cap quantile for `winsorized_mean`. The default is `0.9`. |
+
+The two unconditional `--force-retain-*` flags are disabled by default and take values in (0, 1]. For example, append `--force-retain-posterior 0.75 --force-retain-p-value 5e-8` to a GWAS command. The regional exemption uses only the input GWAS and requires no allele frequencies. The initial calibration pass uses ordinary QC. Exemptions apply during final GWAS signal search to candidates that pass sample-size QC. Existing input screening and subsequent region and signal selection still apply. When using previously computed HuGE inputs, regenerate the cache from GWAS data to apply these flags.
 
 Thus reported N measures participation/missingness, while inverse variance measures the effective information in the fitted effect. Keeping the gates separate avoids treating `1 / SE^2` as though it were literal sample size. The winsorized reference is a robust location estimate: it preserves the original relative large-SE rule while reducing its sensitivity to an extreme upper information tail. It is still a relative QC rule rather than a universal information threshold, because SE also depends on allele frequency, phenotype scaling, and model type. The rule is computed from input uncertainty only; downstream genes and factors do not select its threshold.
 
@@ -130,7 +136,7 @@ PYTHONPATH=src python -m pigean priors \
 
 ### Outer-Gibbs stopping
 
-For GWAS or cached-HuGE inputs, `gibbs` defaults to sampled-beta feedback and 250 discarded plus 1,000 retained actual updates, unless budget/controller settings are explicit. Other inputs retain the previous controller capped at 500 iterations with precision-based early stopping. Use `--use-mean-betas-in-gibbs --gibbs-schedule legacy` for previous feedback and budget behavior. The two controls are independent; explicit custom budgets keep their existing meaning. See [sampling defaults and qualification](GIBBS_SAMPLING_DEFAULTS.md), including the remaining NAFLD convergence limitation. Stall-triggered exits and restarts remain disabled unless requested with `--enable-stall-detection`.
+For compatible single-trait raw GWAS, `gibbs` defaults to sampled-beta feedback and adaptive export-QC stopping after 250 discarded updates. It can stop at 1,250 retained draws per chain and flags unresolved runs at the 6,000-draw cap. Cached HuGE inputs use the previous fixed 1,000-draw schedule, which is also available with `--gibbs-schedule retained`. Other inputs retain the previous controller capped at 500 iterations with precision-based early stopping. Use `--use-mean-betas-in-gibbs --gibbs-schedule legacy` for previous feedback and budget behavior. The two controls are independent; explicit custom budgets keep their existing meaning. See [sampling defaults and qualification](GIBBS_SAMPLING_DEFAULTS.md), including the remaining NAFLD convergence limitation. Stall-triggered exits and restarts remain disabled unless requested with `--enable-stall-detection`.
 
 The practical controls are summarized in `docs/GIBBS_STOPPING.md`. Use `--max-num-iter` to change the default one-epoch cap, the MCSE/R-hat flags to define acceptable precision, and `--strict-stopping` for the stricter bundled precision preset.
 

@@ -19,7 +19,7 @@ def test_cli_independent(engine):
     assert o['preparation_engine']==engine
     assert o['gibbs_engine'] in ('parallel-prefilter', 'cached-inner')
     assert o['use_sampled_betas_in_gibbs']
-    assert o['gibbs_schedule_resolved']=='retained'
+    assert o['gibbs_schedule_resolved']=='export-qc'
 
 @pytest.mark.parametrize('input_flag',['--gwas-in','--huge-statistics-in'])
 def test_genetic_gibbs_defaults(input_flag):
@@ -46,7 +46,7 @@ def test_independent_default_optouts(legacy,disable):
     assert o['preparation_engine']==('legacy' if legacy else 'grouped-regression')
     assert ('inner-centered-variance' in o['gibbs_enable'])== (not disable)
     assert o['use_sampled_betas_in_gibbs']
-    assert o['gibbs_schedule_resolved']=='retained'
+    assert o['gibbs_schedule_resolved']=='export-qc'
 
 def test_default_variance_stays_out_of_preparation():
     o=effective('gibbs','--gwas-in','input')

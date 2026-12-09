@@ -1994,7 +1994,7 @@ class PigeanState(object):
             window_fun_intercept,
         )
 
-    def calculate_huge_scores_gwas(self, gwas_in, gwas_chrom_col=None, gwas_pos_col=None, gwas_p_col=None, gene_loc_file=None, hold_out_chrom=None, exons_loc_file=None, gwas_beta_col=None, gwas_se_col=None, gwas_n_col=None, gwas_n=None, gwas_freq_col=None, gwas_filter_col=None, gwas_filter_value=None, gwas_locus_col=None, gwas_ignore_p_threshold=None, gwas_units=None, gwas_low_p=5e-8, gwas_high_p=1e-2, gwas_low_p_posterior=0.98, gwas_high_p_posterior=0.001, detect_low_power=None, detect_high_power=None, detect_adjust_huge=False, learn_window=False, closest_gene_prob=0.7, max_closest_gene_prob=0.9, scale_raw_closest_gene=True, cap_raw_closest_gene=False, cap_region_posterior=True, scale_region_posterior=False, phantom_region_posterior=False, allow_evidence_of_absence=False, correct_huge=True, max_signal_p=1e-5, signal_window_size=250000, signal_min_sep=100000, signal_max_logp_ratio=None, credible_set_span=25000, max_closest_gene_dist=2.5e5, min_n_ratio=0.5, min_inverse_variance_ratio=0.5, inverse_variance_reference="winsorized_mean", inverse_variance_reference_quantile=0.9, max_clump_ld=0.2, min_var_posterior=0.01, s2g_in=None, s2g_chrom_col=None, s2g_pos_col=None, s2g_gene_col=None, s2g_prob_col=None, s2g_normalize_values=None, credible_sets_in=None, credible_sets_id_col=None, credible_sets_chrom_col=None, credible_sets_pos_col=None, credible_sets_ppa_col=None, gwas_z_source="auto", **kwargs):
+    def calculate_huge_scores_gwas(self, gwas_in, gwas_chrom_col=None, gwas_pos_col=None, gwas_p_col=None, gene_loc_file=None, hold_out_chrom=None, exons_loc_file=None, gwas_beta_col=None, gwas_se_col=None, gwas_n_col=None, gwas_n=None, gwas_freq_col=None, gwas_filter_col=None, gwas_filter_value=None, gwas_locus_col=None, gwas_ignore_p_threshold=None, gwas_units=None, gwas_low_p=5e-8, gwas_high_p=1e-2, gwas_low_p_posterior=0.98, gwas_high_p_posterior=0.001, detect_low_power=None, detect_high_power=None, detect_adjust_huge=False, learn_window=False, closest_gene_prob=0.7, max_closest_gene_prob=0.9, scale_raw_closest_gene=True, cap_raw_closest_gene=False, cap_region_posterior=True, scale_region_posterior=False, phantom_region_posterior=False, allow_evidence_of_absence=False, correct_huge=True, max_signal_p=1e-5, signal_window_size=250000, signal_min_sep=100000, signal_max_logp_ratio=None, credible_set_span=25000, max_closest_gene_dist=2.5e5, min_n_ratio=0.5, min_inverse_variance_ratio=0.5, inverse_variance_reference="winsorized_mean", inverse_variance_reference_quantile=0.9, max_clump_ld=0.2, min_var_posterior=0.01, s2g_in=None, s2g_chrom_col=None, s2g_pos_col=None, s2g_gene_col=None, s2g_prob_col=None, s2g_normalize_values=None, credible_sets_in=None, credible_sets_id_col=None, credible_sets_chrom_col=None, credible_sets_pos_col=None, credible_sets_ppa_col=None, gwas_z_source="auto", force_retain_posterior=None, force_retain_p_value=None, regional_retain_p_value=5e-8, regional_retain_window_bp=250000, **kwargs):
         initial_gwas_low_p = gwas_low_p
         if gwas_z_source not in ("auto", "p", "beta-se"):
             bail("--gwas-z-source must be auto, p, or beta-se")
@@ -2013,6 +2013,17 @@ class PigeanState(object):
             bail("--min-n-ratio must be non-negative")
         if min_inverse_variance_ratio is not None and min_inverse_variance_ratio < 0:
             bail("--min-gwas-inverse-variance-ratio must be non-negative")
+        if not 0 <= regional_retain_p_value <= 1:
+            bail("--regional-retain-p-value must be in [0, 1]")
+        if regional_retain_window_bp < 0:
+            bail("--regional-retain-window-bp must be non-negative")
+        self._record_param("regional_retain_p_value", regional_retain_p_value)
+        self._record_param("regional_retain_window_bp", regional_retain_window_bp)
+        for flag, value in [("--force-retain-posterior", force_retain_posterior), ("--force-retain-p-value", force_retain_p_value)]:
+            if value is not None:
+                if not 0 < value <= 1:
+                    bail("%s must be in (0, 1]" % flag)
+                self._record_param(flag[2:].replace("-", "_"), value)
         if inverse_variance_reference not in ("winsorized_mean", "mean"):
             bail("--gwas-inverse-variance-reference is invalid")
         if not 0 < inverse_variance_reference_quantile <= 1:
@@ -2426,6 +2437,8 @@ class PigeanState(object):
                     "sample_size_kept": 0,
                     "inverse_variance_eligible": 0,
                     "inverse_variance_removed": 0,
+                    "regional_rescued": 0,
+                    "threshold_rescued": 0,
                     "final_kept": 0,
                     "forced_retained": 0,
                     "strong_signal_sample_size_kept": 0,
@@ -2605,6 +2618,10 @@ class PigeanState(object):
                         inverse_variance_eligible=~var_se_was_inferred,
                         inverse_variance_reference=inverse_variance_reference,
                         inverse_variance_reference_quantile=inverse_variance_reference_quantile,
+                        regional_retain_p_value=regional_retain_p_value,
+                        regional_retain_window_bp=regional_retain_window_bp,
+                        force_retain_posterior=force_retain_posterior,
+                        force_retain_p_value=force_retain_p_value,
                         learn_params=learn_params,
                         chrom=chrom,
                         added_chrom_pos=added_chrom_pos,
@@ -2800,6 +2817,10 @@ class PigeanState(object):
                         )
                     )
                     inferred_or_unusable = sample_size_kept - eligible
+                    if regional_retain_p_value > 0:
+                        log("Variance-filtered GWAS variants retained by regional exemption: %d" % qc_totals["regional_rescued"])
+                    if force_retain_posterior is not None or force_retain_p_value is not None:
+                        log("Variance-filtered GWAS variants retained by either threshold: %d" % qc_totals["threshold_rescued"])
                     if min_inverse_variance_ratio and inferred_or_unusable > 0:
                         warn(
                             "Inverse-variance QC was skipped for %d variants without an "
@@ -4198,7 +4219,7 @@ class PigeanState(object):
             if self.priors_adj is not None:
                 self.combined_prior_Ys_adj = self.priors_adj + self.Y
 
-    def run_gibbs(self, max_num_iter=100, total_num_iter=None, gibbs_reruns=1, max_num_restarts=3, num_chains=10, num_mad=3, r_threshold_burn_in=1.10, use_max_r_for_convergence=True, increase_hyper_if_betas_below=None, experimental_hyper_mutation=False, update_huge_scores=True, top_gene_prior=None, min_num_burn_in=10, max_num_burn_in=None, min_num_post_burn_in=None, max_num_post_burn_in=None, max_num_iter_betas=1100, min_num_iter_betas=10, num_chains_betas=4, r_threshold_burn_in_betas=1.01, use_max_r_for_convergence_betas=True, max_frac_sem_betas=0.01, use_mean_betas=True, warm_start=False, gibbs_summary_mode="raw_common_mask", write_gibbs_global_filtered_summaries=False, gene_set_p_active_threshold=0.01, burn_in_rhat_quantile=0.95, burn_in_patience=2, burn_in_stall_window=10, burn_in_stall_delta=0.01, stop_mcse_quantile=0.95, stop_patience=2, stop_top_gene_k=200, stop_min_gene_d=None, max_abs_mcse_d=0.05, max_rel_mcse_beta=0.20, max_post_beta_rhat=1.25, max_rel_prior_beta_inconsistency=0.50, active_beta_top_k=200, active_beta_min_abs=0.01, beta_rel_mcse_denom_floor=0.10, stall_window=8, stall_min_burn_in=50, stall_min_post_burn_in=50, stall_delta_rhat=0.01, stall_delta_mcse=0.01, stall_recent_window=4, stall_recent_eps=0.0, stopping_preset_name="lenient", diag_every=5, sparse_frac_gibbs=0.01, sparse_max_gibbs=0.001, sparse_solution=False, sparse_frac_betas=None, pre_filter_batch_size=None, pre_filter_small_batch_size=500, max_allowed_batch_correlation=None, gauss_seidel_betas=False, gauss_seidel=False, num_batches_parallel=10, max_mb_X_h=200, initial_linear_filter=True, correct_betas_mean=True, correct_betas_var=True, adjust_priors=True, gene_set_stats_trace_out=None, gene_stats_trace_out=None, gene_prior_terms_trace_out=None, gene_prior_terms_trace_genes=None, betas_trace_out=None, debug_zero_sparse=False, eps=0.01):
+    def run_gibbs(self, max_num_iter=100, total_num_iter=None, gibbs_reruns=1, max_num_restarts=3, num_chains=10, num_mad=3, r_threshold_burn_in=1.10, use_max_r_for_convergence=True, increase_hyper_if_betas_below=None, experimental_hyper_mutation=False, update_huge_scores=True, top_gene_prior=None, min_num_burn_in=10, max_num_burn_in=None, min_num_post_burn_in=None, max_num_post_burn_in=None, max_num_iter_betas=1100, min_num_iter_betas=10, num_chains_betas=4, r_threshold_burn_in_betas=1.01, use_max_r_for_convergence_betas=True, max_frac_sem_betas=0.01, use_mean_betas=True, warm_start=False, gibbs_summary_mode="raw_common_mask", write_gibbs_global_filtered_summaries=False, gene_set_p_active_threshold=0.01, burn_in_rhat_quantile=0.95, burn_in_patience=2, burn_in_stall_window=10, burn_in_stall_delta=0.01, stop_mcse_quantile=0.95, stop_patience=2, stop_top_gene_k=200, stop_min_gene_d=None, max_abs_mcse_d=0.05, max_rel_mcse_beta=0.20, max_post_beta_rhat=1.25, max_rel_prior_beta_inconsistency=0.50, active_beta_top_k=200, active_beta_min_abs=0.01, beta_rel_mcse_denom_floor=0.10, stall_window=8, stall_min_burn_in=50, stall_min_post_burn_in=50, stall_delta_rhat=0.01, stall_delta_mcse=0.01, stall_recent_window=4, stall_recent_eps=0.0, stopping_preset_name="lenient", diag_every=5, sparse_frac_gibbs=0.01, sparse_max_gibbs=0.001, sparse_solution=False, sparse_frac_betas=None, pre_filter_batch_size=None, pre_filter_small_batch_size=500, max_allowed_batch_correlation=None, gauss_seidel_betas=False, gauss_seidel=False, num_batches_parallel=10, max_mb_X_h=200, initial_linear_filter=True, correct_betas_mean=True, correct_betas_var=True, adjust_priors=True, gene_set_stats_trace_out=None, gene_stats_trace_out=None, gene_prior_terms_trace_out=None, gene_prior_terms_trace_genes=None, betas_trace_out=None, debug_zero_sparse=False, eps=0.01, *, export_qc_stop=False):
         from pigean import gibbs as pigean_gibbs
         from pigean import gibbs_callbacks as pigean_gibbs_callbacks
 
@@ -4208,6 +4229,7 @@ class PigeanState(object):
             log_fn=log,
             bail_fn=bail,
             info_level=INFO,
+            export_qc_stop=export_qc_stop,
         )
         return pigean_gibbs.run_outer_gibbs(
             self,

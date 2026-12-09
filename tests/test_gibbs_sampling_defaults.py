@@ -44,10 +44,19 @@ def test_config_false_and_cli_override(tmp_path):
     assert effective('gibbs', '--gwas-in', 'input', '--config', str(config), '--use-sampled-betas-in-gibbs')['use_sampled_betas_in_gibbs'] is True
 
 
-@pytest.mark.parametrize('source', ['--gwas-in', '--huge-statistics-in'])
-def test_genetic_schedule_matches_qualified_recipe(source):
+@pytest.mark.parametrize('flags', [
+    ['--huge-statistics-in', 'input'],
+    ['--gwas-in', 'input', '--gibbs-schedule', 'retained'],
+    ['--gwas-in', 'input', '--output-detail', 'main'],
+    ['--gwas-in', 'input', '--gene-stats-output-scope', 'all'],
+    ['--gwas-in', 'input', '--strict-stopping'],
+    ['--gwas-in', 'input', '--num-chains', '1'],
+    ['--gwas-in', 'input', '--experimental-hyper-mutation'],
+    ['--gwas-in', 'input', '--gibbs-summary-mode', 'global_filtered'],
+])
+def test_fixed_schedule_matches_qualified_recipe(flags):
     from pigean.gibbs_defaults import RETAINED_SCHEDULE
-    options = effective('gibbs', source, 'input')
+    options = effective('gibbs', *flags)
     assert options['gibbs_schedule_resolved'] == 'retained'
     assert {key: options[key] for key in RETAINED_SCHEDULE} == RETAINED_SCHEDULE
 
@@ -62,7 +71,7 @@ def test_legacy_schedule_independent_of_feedback(flags):
 
 def test_mean_feedback_does_not_change_retention():
     options = effective('gibbs', '--gwas-in', 'input', '--use-mean-betas-in-gibbs')
-    assert options['gibbs_schedule_resolved'] == 'retained'
+    assert options['gibbs_schedule_resolved'] == 'export-qc'
 
 
 @pytest.mark.parametrize('flags', [
@@ -119,3 +128,11 @@ def test_genetic_arithmetic_respects_config_and_explicit_engine(source, tmp_path
                         '--gibbs-engine', 'sparse-regression', '--gibbs-enable', 'inner-matmul')
     assert options['gibbs_engine'] == 'sparse-regression'
     assert options['gibbs_enable'] == ['inner-centered-variance', 'inner-matmul']
+
+def test_auto_qc_respects_explicit_config_output_and_cli_override(tmp_path):
+    config = tmp_path / 'compact.json'
+    config.write_text(json.dumps({'output_detail': 'main'}))
+    options = effective('gibbs', '--gwas-in', 'input', '--config', str(config))
+    assert (options['gibbs_schedule_resolved'], options['output_detail']) == ('retained', 'main')
+    options = effective('gibbs', '--gwas-in', 'input', '--config', str(config), '--output-detail', 'full')
+    assert options['gibbs_schedule_resolved'] == 'export-qc'
