@@ -48,6 +48,15 @@ def test_export_qc_custom_cap_does_not_change_filters():
     assert o["min_gwas_inverse_variance_ratio"] == 0 and o["min_n_ratio"] == .5
 
 
+@pytest.mark.parametrize("scope", ["all", "current"])
+def test_export_qc_accepts_out_of_universe_scope_but_auto_keeps_retained(scope):
+    o = effective("gibbs", "--gwas-in", "input", "--gibbs-schedule", "export-qc", "--gene-stats-output-scope", scope)
+    assert (o["gibbs_schedule_resolved"], o["gene_stats_output_scope"]) == ("export-qc", scope)
+    assert o["max_num_post_burn_in"] == 6000 and o["output_detail"] == "full"
+    o = effective("gibbs", "--gwas-in", "input", "--gene-stats-output-scope", scope)
+    assert o["gibbs_schedule_resolved"] == "retained"
+
+
 @pytest.mark.parametrize("flags, message", [
     ([], "single-trait"),
     (["--gwas-in", "input", "--min-num-post-burn-in", "500"], "conflicts"),
@@ -125,3 +134,45 @@ def test_model_sized_panels(n_genes, n_sets, eligible_sets, missing_gene, expect
     assert result["set_target"] == min(n_sets, 20)
     assert result["confirmed"] == expected_pass
     assert (result["status"] == "passed_early") == expected_pass
+
+
+def test_all_scope_appends_held_out_genes_without_changing_export_qc(tmp_path):
+    data = ROOT / "tests/data"
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "src"), PYTHONHASHSEED="0", OPENBLAS_NUM_THREADS="1",
+               OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", NUMBA_NUM_THREADS="1")
+    runs = {}
+    for scope in ("universe", "all"):
+        out = tmp_path / scope
+        out.mkdir()
+        args = ["gibbs", "--deterministic", "--seed", "12", "--hide-opts", "--hide-progress",
+                "--X-in", str(data / "t2d_smoke/gene_set_list_mouse_t2d_toy.txt"),
+                "--gene-map-in", str(data / "model_small/portal_gencode.gene.map"),
+                "--gene-loc-file", str(data / "model_small/NCBI37.3.plink.gene.loc"),
+                "--gene-loc-file-huge", str(data / "model_small/NCBI37.3.plink.gene.loc"),
+                "--gwas-in", str(data / "t2d_smoke/T2D.p_lt_1e-6.chrom_pos.sumstats.tsv.gz"),
+                "--gwas-chrom-col", "CHROM", "--gwas-pos-col", "POS", "--gwas-p-col", "P", "--gwas-n-col", "N",
+                "--num-chains", "2", "--num-chains-betas", "2", "--hold-out-chrom", "11",
+                "--gibbs-schedule", "export-qc", "--max-num-post-burn-in", "1300",
+                "--gene-stats-output-scope", scope, "--gene-stats-out", str(out / "genes.tsv"),
+                "--gene-set-stats-out", str(out / "annotations.tsv"), "--params-out", str(out / "params.tsv")]
+        runs[scope] = (out, subprocess.Popen([sys.executable, "-m", "pigean", *args], cwd=ROOT, env=env,
+                                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT))
+    for out, process in runs.values():
+        log = process.communicate(timeout=600)[0].decode()
+        assert process.returncode == 0, log[-5000:]
+
+    def read(scope, name):
+        return (runs[scope][0] / name).read_text().splitlines()
+
+    universe, all_genes = read("universe", "genes.tsv"), read("all", "genes.tsv")
+    assert all_genes[:len(universe)] == universe
+    assert read("all", "annotations.tsv") == read("universe", "annotations.tsv")
+    qc = {scope: [line for line in read(scope, "params.tsv") if line.startswith("gibbs_export_qc_")]
+          for scope in runs}
+    assert qc["all"] == qc["universe"]
+    assert "gibbs_export_qc_retained\t1\t1250" in qc["all"]
+    header = all_genes[0].split("\t")
+    extra = [dict(zip(header, line.split("\t"), strict=True)) for line in all_genes[len(universe):]]
+    held_out = [row for row in extra if row["Chrom"] == "11"]
+    assert held_out and not any(line.split("\t")[header.index("Chrom")] == "11" for line in universe[1:])
+    assert all(row["prior"] != "NA" and row["log_bf"] == row["combined_r_hat"] == "NA" for row in extra)

@@ -35,13 +35,13 @@ NATIVE_PRECISION_OPTIONS = {
 def _export_qc_incompatibility(options, mode, explicit):
     if mode != "gibbs" or options.gwas_in is None or options.multi_y_in is not None:
         return "requires a single-trait --gwas-in Gibbs run"
-    if (options.gibbs_summary_mode != "raw_common_mask" or options.gene_stats_output_scope != "universe"
+    if (options.gibbs_summary_mode != "raw_common_mask"
             or ("output_detail" in explicit and options.output_detail != "full")
             or options.max_no_write_gene_combined is not None
             or options.max_no_write_gene_set_beta is not None
             or options.max_no_write_gene_set_beta_uncorrected is not None
             or options.pigean_rerun_bundle_in is not None or options.pigean_rerun_bundle_out is not None):
-        return ("requires unfiltered full exports, universe gene scope, "
+        return ("requires unfiltered full exports, "
              "raw_common_mask summaries, and no rerun bundle")
     if options.num_chains < 2 or options.experimental_hyper_mutation:
         return "requires at least two chains and no experimental hyper mutation"
@@ -71,7 +71,10 @@ def apply_sampling_schedule(options, mode, explicit, bail):
         options.gwas_in is not None or options.huge_statistics_in is not None
     )
     auto_genetic = requested == "auto" and genetic_gibbs and not explicit & CONTROLLER_OVERRIDES
-    auto_export_qc = auto_genetic and options.huge_statistics_in is None and not explicit & NATIVE_PRECISION_OPTIONS
+    # Explicit export-qc may also write out-of-universe rows, which it does not check;
+    # auto keeps the retained schedule for that scope.
+    auto_export_qc = (auto_genetic and options.huge_statistics_in is None and not explicit & NATIVE_PRECISION_OPTIONS
+                      and options.gene_stats_output_scope == "universe")
     if requested == "export-qc" or auto_export_qc:
         incompatibility = _export_qc_incompatibility(options, mode, explicit)
         if incompatibility is None:

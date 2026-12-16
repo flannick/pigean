@@ -72,7 +72,7 @@
       "source_line": 90,
       "summary": "load one or more sparse gene-set matrix files directly",
       "type": null,
-      "usage_references": 170
+      "usage_references": 171
     },
     {
       "action": "append",
@@ -1563,7 +1563,7 @@
       "source_line": 324,
       "summary": "force deterministic random seed behavior (seed=0 unless --seed is set)",
       "type": null,
-      "usage_references": 60
+      "usage_references": 61
     },
     {
       "action": null,
@@ -2571,7 +2571,7 @@
       "source_line": 266,
       "summary": "gene location table used for correlation and locus-aware operations",
       "type": null,
-      "usage_references": 88
+      "usage_references": 90
     },
     {
       "action": null,
@@ -2592,7 +2592,7 @@
       "source_line": 267,
       "summary": "gene location table used during HuGE score construction",
       "type": null,
-      "usage_references": 27
+      "usage_references": 28
     },
     {
       "action": null,
@@ -2613,7 +2613,7 @@
       "source_line": 138,
       "summary": null,
       "type": null,
-      "usage_references": 42
+      "usage_references": 43
     },
     {
       "action": null,
@@ -3222,7 +3222,7 @@
       "source_line": 279,
       "summary": "write the final gene-set statistics table",
       "type": null,
-      "usage_references": 72
+      "usage_references": 73
     },
     {
       "action": null,
@@ -3390,7 +3390,7 @@
       "source_line": 283,
       "summary": "write the final gene-level statistics table",
       "type": null,
-      "usage_references": 69
+      "usage_references": 74
     },
     {
       "action": null,
@@ -3411,7 +3411,7 @@
       "source_line": 284,
       "summary": "control whether gene-stats-out writes only the selected universe or all tracked genes outside it; choices: universe, all (current is a compatibility alias for all)",
       "type": null,
-      "usage_references": 17
+      "usage_references": 21
     },
     {
       "action": null,
@@ -3743,7 +3743,7 @@
       "source_line": 488,
       "summary": "auto selects export-qc adaptive R-hat stopping for compatible single-trait GWAS Gibbs, retained for other genetic-input Gibbs, and legacy for explicit custom budgets or other inputs; retained fixes 1000 retained draws; see docs/GIBBS_SAMPLING_DEFAULTS.md",
       "type": "choice",
-      "usage_references": 33
+      "usage_references": 36
     },
     {
       "action": null,
@@ -3806,7 +3806,7 @@
       "source_line": 149,
       "summary": null,
       "type": null,
-      "usage_references": 22
+      "usage_references": 23
     },
     {
       "action": null,
@@ -4016,7 +4016,7 @@
       "source_line": 143,
       "summary": "load GWAS summary statistics as the primary HuGE input",
       "type": null,
-      "usage_references": 117
+      "usage_references": 120
     },
     {
       "action": null,
@@ -4142,7 +4142,7 @@
       "source_line": 156,
       "summary": null,
       "type": "float",
-      "usage_references": 23
+      "usage_references": 24
     },
     {
       "action": null,
@@ -4163,7 +4163,7 @@
       "source_line": 155,
       "summary": null,
       "type": null,
-      "usage_references": 20
+      "usage_references": 21
     },
     {
       "action": null,
@@ -4184,7 +4184,7 @@
       "source_line": 151,
       "summary": null,
       "type": null,
-      "usage_references": 22
+      "usage_references": 23
     },
     {
       "action": null,
@@ -4205,7 +4205,7 @@
       "source_line": 150,
       "summary": null,
       "type": null,
-      "usage_references": 22
+      "usage_references": 23
     },
     {
       "action": null,
@@ -4310,7 +4310,7 @@
       "source_line": 322,
       "summary": "suppress printing resolved options at startup",
       "type": null,
-      "usage_references": 32
+      "usage_references": 33
     },
     {
       "action": "store_true",
@@ -4331,7 +4331,7 @@
       "source_line": 321,
       "summary": "reduce progress logging noise during long runs",
       "type": null,
-      "usage_references": 25
+      "usage_references": 26
     },
     {
       "action": null,
@@ -4352,7 +4352,7 @@
       "source_line": 343,
       "summary": null,
       "type": "string",
-      "usage_references": 4
+      "usage_references": 6
     },
     {
       "action": null,
@@ -5003,7 +5003,7 @@
       "source_line": 495,
       "summary": "optional maximum retained post-burn iterations in one epoch",
       "type": "int",
-      "usage_references": 9
+      "usage_references": 10
     },
     {
       "action": null,
@@ -5969,7 +5969,7 @@
       "source_line": 514,
       "summary": "number of parallel outer Gibbs chains to run",
       "type": "int",
-      "usage_references": 28
+      "usage_references": 30
     },
     {
       "action": null,
@@ -5990,7 +5990,7 @@
       "source_line": 548,
       "summary": null,
       "type": "int",
-      "usage_references": 12
+      "usage_references": 13
     },
     {
       "action": null,
@@ -6137,7 +6137,7 @@
       "source_line": 315,
       "summary": "write learned hyperparameters and runtime settings",
       "type": null,
-      "usage_references": 85
+      "usage_references": 86
     },
     {
       "action": "store_true",
@@ -6955,7 +6955,7 @@
       "source_line": 323,
       "summary": "set explicit random seed for deterministic reproducibility checks",
       "type": "int",
-      "usage_references": 43
+      "usage_references": 44
     },
     {
       "action": null,

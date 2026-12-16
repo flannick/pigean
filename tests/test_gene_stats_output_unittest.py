@@ -130,3 +130,52 @@ class GeneStatsOutputTest(unittest.TestCase):
                 "End",
             ],
         )
+
+    def test_write_gene_statistics_all_scope_aligns_missing_genes_with_full_header(self) -> None:
+        runtime = self._runtime()
+        runtime.priors_r_hat = np.array([1.1, 1.2, 1.3])
+        runtime.priors_mcse = np.array([0.01, 0.02, 0.03])
+        runtime.priors_adj = np.array([0.0, 0.0, 0.0])
+        runtime.combined_prior_Ys_r_hat = np.array([1.1, 1.2, 1.3])
+        runtime.combined_prior_Ys_mcse = np.array([0.01, 0.02, 0.03])
+        runtime.combined_prior_Ys_adj = np.array([0.0, 0.0, 0.0])
+        runtime.combined_prior_Y_ses = np.array([0.1, 0.2, 0.3])
+        runtime.combined_Ds = np.array([0.4, 0.5, 0.6])
+        runtime.gene_to_gwas_huge_score = {"GENE_A": 1.1, "GENE_M": 2.1}
+        runtime.gene_to_gwas_huge_score_uncorrected = {"GENE_A": 1.2, "GENE_M": 2.2}
+        runtime.Y_r_hat = np.array([1.1, 1.2, 1.3])
+        runtime.Y_mcse = np.array([0.01, 0.02, 0.03])
+        runtime.Y_for_regression = np.array([0.9, 0.2, 0.1])
+        runtime.Y_uncorrected = np.array([1.5, 0.7, 0.2])
+        runtime.priors_orig = np.array([0.9, 0.8, 0.7])
+        runtime.priors_adj_orig = np.array([0.1, 0.1, 0.1])
+        runtime.batches = ["A", "B", "C"]
+        runtime.gene_to_chrom = {"GENE_A": "1", "GENE_B": "2", "GENE_C": "3", "GENE_M": "21"}
+        runtime.gene_to_pos = {"GENE_A": (10, 20), "GENE_B": (30, 40), "GENE_C": (50, 60), "GENE_M": (70, 80)}
+        runtime.gene_covariate_names = ["intercept", "num_right_250000", "num_left_250000", "sim_prob_causal"]
+        runtime.gene_covariate_intercept_index = 0
+        runtime.gene_covariate_zs = np.ones((3, 4))
+        runtime.genes_missing = ["GENE_M"]
+        runtime.priors_missing = np.array([0.75])
+        runtime.priors_adj_missing = np.array([0.7])
+        runtime.priors_missing_orig = np.array([0.65])
+        runtime.combined_Ds_missing = np.array([0.6])
+        runtime.get_gene_N = lambda get_missing=False: np.array([2]) if get_missing else np.array([1, 1, 1])
+
+        with TemporaryDirectory() as tmpdir:
+            out_path = Path(tmpdir) / "gene_stats_all.out"
+            pegs_output_tables.write_gene_statistics(runtime, str(out_path), gene_stats_output_scope="all")
+            rows = [line.split("\t") for line in out_path.read_text(encoding="utf-8").splitlines()]
+
+        header = rows[0]
+        self.assertEqual([row[0] for row in rows[1:]], ["GENE_A", "GENE_B", "GENE_C", "GENE_M"])
+        self.assertTrue(all(len(row) == len(header) for row in rows))
+        missing = dict(zip(header, rows[-1], strict=True))
+        self.assertEqual((missing["prior"], missing["combined"], missing["combined_D"]), ("0.75", "0.75", "0.6"))
+        self.assertEqual((missing["prior_adj"], missing["combined_adj"], missing["prior_orig"]), ("0.7", "0.7", "0.65"))
+        self.assertEqual((missing["huge_score_gwas"], missing["N"]), ("2.1", "2"))
+        self.assertEqual((missing["Chrom"], missing["Start"], missing["End"]), ("21", "70", "80"))
+        for column in ("prior_r_hat", "prior_mcse", "combined_r_hat", "combined_mcse", "combined_se",
+                       "log_bf", "log_bf_r_hat", "log_bf_mcse", "log_bf_regression", "log_bf_uncorrected",
+                       "prior_adj_orig", "batch", "num_right_250000", "num_left_250000", "sim_prob_causal"):
+            self.assertEqual(missing[column], "NA", column)
