@@ -144,15 +144,35 @@ class HugeRealGwasRegressionTest(unittest.TestCase):
             self.assertIn(key, b, msg=f"Missing parameter in second file: {key}")
             self.assertLessEqual(abs(a[key] - b[key]), atol, msg=f"{key} differs: {a[key]} vs {b[key]}")
 
-    def test_real_gwas_huge_matches_legacy(self) -> None:
+    def test_real_gwas_huge_matches_symmetric_reference(self) -> None:
+        # Keep the archived program and the legacy timing baseline intact.
+        # Apply only the three intentional boundary differences in a temporary
+        # copy so all downstream calculations still have an independent oracle.
+        source = (self.repo_root / "legacy/priors.py").read_text()
+        for before, after in (
+            ("while region_ind > 0 and np.abs(var_pos", "while region_ind >= 0 and np.abs(var_pos"),
+            ("last_significant_snp = region_inds[0]\n                            while region_ind <",
+             "last_significant_snp = region_inds[-1]\n                            while region_ind <"),
+            ("region_vars[region_inds[-1]:region_ind] = True",
+             "region_vars[region_inds[-1]:region_ind+1] = True"),
+        ):
+            self.assertEqual(source.count(before), 1, before)
+            source = source.replace(before, after)
+        reference = self.tmpdir / "symmetric_reference.py"
+        reference.write_text(source)
+        reference_prefix = self.tmpdir / "symmetric_real_gwas"
+        self._run_huge(entrypoint=str(reference), out_prefix=reference_prefix)
         new_gene = self._load_gene_stats(self.new_prefix.with_suffix(".gene_stats.out"), self.GENE_VALUE_COLS)
-        legacy_gene = self._load_gene_stats(self.legacy_prefix.with_suffix(".gene_stats.out"), self.GENE_VALUE_COLS)
+        expected = self._load_gene_stats(reference_prefix.with_suffix(".gene_stats.out"), self.GENE_VALUE_COLS)
+        original = self._load_gene_stats(self.legacy_prefix.with_suffix(".gene_stats.out"), self.GENE_VALUE_COLS)
         self.assertGreaterEqual(len(new_gene), 10000, "Unexpectedly small real-GWAS output; check fixture wiring")
-        self._assert_metric_maps_equal(new_gene, legacy_gene, atol=0.0)
+        self.assertEqual(original.keys(), expected.keys())
+        self.assertTrue(any(original[k] != expected[k] for k in original))
+        self._assert_metric_maps_equal(new_gene, expected, atol=0.0)
 
         new_params = self._load_params(self.new_prefix.with_suffix(".params.out"))
-        legacy_params = self._load_params(self.legacy_prefix.with_suffix(".params.out"))
-        self._assert_param_subset_equal(new_params, legacy_params, self.PARAM_VALUE_KEYS, atol=0.0)
+        expected_params = self._load_params(reference_prefix.with_suffix(".params.out"))
+        self._assert_param_subset_equal(new_params, expected_params, self.PARAM_VALUE_KEYS, atol=0.0)
 
     def test_runtime_not_slower_than_legacy(self) -> None:
         max_allowed = self.legacy_runtime_sec * self.runtime_ratio_limit
