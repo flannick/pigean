@@ -88,6 +88,10 @@ Thus reported N measures participation/missingness, while inverse variance measu
 
 PIGEAN logs the resolved QC sources and settings plus the input count, sample-size-eligible count, observed-SE-eligible count, inverse-variance removals, genome-wide-significant (`p <= 5e-8`) retention, final retained count, and forced credible-set positions for each chromosome and overall. It warns when N is unavailable and inverse variance must proxy sample size, when inferred/unusable SE values cause the separate inverse-variance gate to be skipped, when inverse-variance QC removes at least 25% of eligible variants, or when it retains less than 90% of genome-wide-significant variants that passed sample-size QC. These are diagnostics to review column semantics and information distributions; they do not tune the filter from downstream results.
 
+**How HuGE groups retained variants.** Regional recovery decides which variants enter the search. HuGE then groups those variants into signals. The window search starts within `--signal-window-size` bases on each side of the lead (default 250 kb). Each side extends from its own outermost variant in that window. Further qualifying variants can extend the boundary while the gap is smaller than `--signal-min-sep` (default 100 kb). A renewed rise in association strength can stop the extension. Both scans include the last accepted variant.
+
+Earlier versions measured the first rightward gap from the left edge and could omit endpoints. Correcting this can combine previously separate leads and change gene scores even if the retained SNPs are identical. Proximity alone cannot establish whether two signals are independent. Rebuild cached HuGE scores from the GWAS to apply the corrected search.
+
 HuGE cache build:
 
 ```bash

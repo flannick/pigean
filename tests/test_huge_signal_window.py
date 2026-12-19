@@ -40,6 +40,14 @@ class HugeSignalWindowTest(unittest.TestCase):
         p = [1e-8, 1e-10, 1e-20, 1e-10, 1e-8]
         np.testing.assert_array_equal(self.window(pos, p), [False, True, True, True, False])
 
+    def test_weak_variants_do_not_bridge_a_gap(self):
+        # On each side a weak variant lies between the last accepted SNP
+        # and a stronger association beyond the separation threshold.
+        pos = [590000, 650000, 700000, 750000, 1000000, 1250000, 1300000, 1350000, 1410000]
+        p = [1e-9, .01, 1e-8, 1e-10, 1e-20, 1e-10, 1e-8, .01, 1e-9]
+        expected = [False, False, True, True, True, True, True, False, False]
+        np.testing.assert_array_equal(self.window(pos, p), expected)
+
     def test_renewed_rise_in_association_stops_expansion(self):
         pos = [740000, 820000, 900000, 1000000, 1100000, 1180000, 1260000]
         p = [1e-55, 1e-8, 1e-8, 1e-100, 1e-8, 1e-8, 1e-55]

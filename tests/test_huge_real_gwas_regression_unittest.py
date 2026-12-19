@@ -147,12 +147,17 @@ class HugeRealGwasRegressionTest(unittest.TestCase):
     def test_real_gwas_huge_matches_symmetric_reference(self) -> None:
         # Keep the archived program and the legacy timing baseline intact.
         # Apply only the three intentional boundary differences in a temporary
-        # copy so all downstream calculations still have an independent oracle.
+        # copy so the legacy downstream calculations remain unchanged.
         source = (self.repo_root / "legacy/priors.py").read_text()
+        # Anchor the change on the rightward scan, regardless of indentation.
+        start = "region_ind = region_inds[-1] + 1"
+        self.assertEqual(source.count(start), 1)
+        left, right = source.split(start)
+        anchor = "last_significant_snp = region_inds[0]"
+        self.assertEqual(right.count(anchor), 1)
+        source = left + start + right.replace(anchor, "last_significant_snp = region_inds[-1]")
         for before, after in (
             ("while region_ind > 0 and np.abs(var_pos", "while region_ind >= 0 and np.abs(var_pos"),
-            ("last_significant_snp = region_inds[0]\n                            while region_ind <",
-             "last_significant_snp = region_inds[-1]\n                            while region_ind <"),
             ("region_vars[region_inds[-1]:region_ind] = True",
              "region_vars[region_inds[-1]:region_ind+1] = True"),
         ):
