@@ -31,8 +31,8 @@ def test_export_qc_cli_budget_and_default_scope(schedule_args):
     o = effective("gibbs", "--gwas-in", "input", *schedule_args)
     assert o["gibbs_schedule_resolved"] == "export-qc"
     assert (o["min_num_burn_in"], o["max_num_burn_in"]) == (251, 251)
-    assert (o["min_num_post_burn_in"], o["max_num_post_burn_in"]) == (1000, 6000)
-    assert o["max_num_iter"] == o["total_num_iter_gibbs"] == 6251
+    assert (o["min_num_post_burn_in"], o["max_num_post_burn_in"]) == (1000, 40_000)
+    assert o["max_num_iter"] == o["total_num_iter_gibbs"] == 40_251
     assert o["gibbs_reruns"] == 1 and o["max_num_restarts"] == 0 and o["disable_stall_detection"]
     assert o["output_detail"] == "full"
     assert o["min_n_ratio"] == o["min_gwas_inverse_variance_ratio"] == .5
