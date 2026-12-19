@@ -807,7 +807,7 @@ class PigeanState(object):
 
         region_ind = region_inds[0] - 1
         last_significant_snp = region_inds[0]
-        while region_ind > 0 and np.abs(var_pos[region_ind] - var_pos[last_significant_snp]) < signal_min_sep:
+        while region_ind >= 0 and np.abs(var_pos[region_ind] - var_pos[last_significant_snp]) < signal_min_sep:
             if var_p[region_ind] < max_signal_p:
                 if var_p[region_ind] < var_p[last_significant_snp]:
                     # Check if it starts to increase after it.
@@ -828,7 +828,7 @@ class PigeanState(object):
             region_ind -= 1
 
         region_ind = region_inds[-1] + 1
-        last_significant_snp = region_inds[0]
+        last_significant_snp = region_inds[-1]
         while region_ind < len(var_pos) and np.abs(var_pos[region_ind] - var_pos[last_significant_snp]) < signal_min_sep:
             if var_p[region_ind] < max_signal_p:
                 if var_p[region_ind] < var_p[last_significant_snp]:
@@ -844,7 +844,7 @@ class PigeanState(object):
                         break
 
                 last_significant_snp = region_ind
-                region_vars[region_inds[-1]:region_ind] = True
+                region_vars[region_inds[-1]:region_ind+1] = True
             region_ind += 1
 
         # If we have MAF, approximate LD by MAF and clump incompatible variants.
