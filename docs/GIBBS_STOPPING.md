@@ -6,7 +6,7 @@ PIGEAN treats iteration budget, precision stopping, and stall handling as three 
 2. Precision stopping says when estimates are already stable enough to stop early.
 3. Stall detection is an optional recovery strategy that can end an epoch and start a new one when diagnostics stop improving.
 
-For compatible single-trait raw GWAS, the default is one epoch with 250 discarded updates followed by export-QC stopping (1,250–6,000 retained draws per chain). Cached HuGE inputs use the fixed 1,000-retained schedule. Sampled-beta feedback is also the default for those inputs. See [sampling defaults](GIBBS_SAMPLING_DEFAULTS.md) for qualification, limitations and independent compatibility controls.
+For compatible single-trait raw GWAS, the default is one epoch with 250 discarded updates followed by export-QC stopping (1,250–40,000 retained draws per chain). Cached HuGE inputs use the fixed 1,000-retained schedule. Sampled-beta feedback is also the default for those inputs. See [sampling defaults](GIBBS_SAMPLING_DEFAULTS.md) for qualification, limitations and independent compatibility controls.
 
 Other inputs, or `--gibbs-schedule legacy`, retain the previous one-epoch controller capped at 500 outer iterations with precision-based early stopping. Explicit budget/controller settings under the automatic schedule retain this legacy/custom resolution. Stall-triggered exits and restarts are off unless requested.
 

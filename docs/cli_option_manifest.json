@@ -3743,7 +3743,7 @@
       "source_line": 488,
       "summary": "auto selects export-qc adaptive R-hat stopping for compatible single-trait GWAS Gibbs, retained for other genetic-input Gibbs, and legacy for explicit custom budgets or other inputs; retained fixes 1000 retained draws; see docs/GIBBS_SAMPLING_DEFAULTS.md",
       "type": "choice",
-      "usage_references": 33
+      "usage_references": 34
     },
     {
       "action": null,
@@ -5003,7 +5003,7 @@
       "source_line": 495,
       "summary": "optional maximum retained post-burn iterations in one epoch",
       "type": "int",
-      "usage_references": 9
+      "usage_references": 10
     },
     {
       "action": null,
@@ -7144,7 +7144,7 @@
       "source_line": 432,
       "summary": null,
       "type": "float",
-      "usage_references": 2
+      "usage_references": 3
     },
     {
       "action": null,
@@ -7165,7 +7165,7 @@
       "source_line": 431,
       "summary": null,
       "type": "float",
-      "usage_references": 2
+      "usage_references": 3
     },
     {
       "action": null,

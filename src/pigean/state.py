@@ -805,11 +805,15 @@ class PigeanState(object):
         increase_ratio = 1.3
         self._record_param("p_value_increase_ratio_for_sep_signal", increase_ratio)
 
+        # The fixed core includes weak SNPs. Only qualifying SNPs can bridge
+        # a gap. Keep the original edge comparison for the first rebound test.
+        support = region_inds[var_p[region_inds] < max_signal_p]
         region_ind = region_inds[0] - 1
-        last_significant_snp = region_inds[0]
-        while region_ind > 0 and np.abs(var_pos[region_ind] - var_pos[last_significant_snp]) < signal_min_sep:
+        gap_anchor = support[0] if support.size else None
+        previous_p = var_p[region_inds[0]]
+        while region_ind >= 0 and gap_anchor is not None and var_pos[gap_anchor] - var_pos[region_ind] < signal_min_sep:
             if var_p[region_ind] < max_signal_p:
-                if var_p[region_ind] < var_p[last_significant_snp]:
+                if var_p[region_ind] < previous_p:
                     # Check if it starts to increase after it.
                     cur_block = np.logical_and(
                         np.logical_and(var_pos >= var_pos[region_ind], var_pos < var_pos[region_ind] + signal_min_sep),
@@ -823,15 +827,17 @@ class PigeanState(object):
                     if np.sum(prev_block) == 0 or np.sum(cur_block) == 0 or np.mean(var_logp[cur_block]) > increase_ratio * np.mean(var_logp[prev_block]):
                         break
 
-                last_significant_snp = region_ind
+                gap_anchor = region_ind
+                previous_p = var_p[region_ind]
                 region_vars[region_ind:region_inds[0]] = True
             region_ind -= 1
 
         region_ind = region_inds[-1] + 1
-        last_significant_snp = region_inds[0]
-        while region_ind < len(var_pos) and np.abs(var_pos[region_ind] - var_pos[last_significant_snp]) < signal_min_sep:
+        gap_anchor = support[-1] if support.size else None
+        previous_p = var_p[region_inds[-1]]
+        while region_ind < len(var_pos) and gap_anchor is not None and var_pos[region_ind] - var_pos[gap_anchor] < signal_min_sep:
             if var_p[region_ind] < max_signal_p:
-                if var_p[region_ind] < var_p[last_significant_snp]:
+                if var_p[region_ind] < previous_p:
                     cur_block = np.logical_and(
                         np.logical_and(var_pos <= var_pos[region_ind], var_pos > var_pos[region_ind] - signal_min_sep),
                         var_p < max_signal_p,
@@ -843,8 +849,9 @@ class PigeanState(object):
                     if np.sum(prev_block) == 0 or np.sum(cur_block) == 0 or np.mean(var_logp[cur_block]) > increase_ratio * np.mean(var_logp[prev_block]):
                         break
 
-                last_significant_snp = region_ind
-                region_vars[region_inds[-1]:region_ind] = True
+                gap_anchor = region_ind
+                previous_p = var_p[region_ind]
+                region_vars[region_inds[-1]:region_ind+1] = True
             region_ind += 1
 
         # If we have MAF, approximate LD by MAF and clump incompatible variants.

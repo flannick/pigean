@@ -50,7 +50,7 @@ def _export_qc_incompatibility(options, mode, explicit):
 
 def _apply_export_qc_schedule(options, explicit, bail):
     options.output_detail = "full"
-    cap = options.max_num_post_burn_in if "max_num_post_burn_in" in explicit else 6000
+    cap = options.max_num_post_burn_in if "max_num_post_burn_in" in explicit else 40_000
     if cap is None or cap < START:
         bail(f"Option --gibbs-schedule export-qc requires a retained cap of at least {START}")
     overrides = {**RETAINED_SCHEDULE, "min_num_post_burn_in": START, "max_num_post_burn_in": cap,

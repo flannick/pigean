@@ -632,10 +632,14 @@ def correct_beta_tildes(
                 if np.sum(keep_metrics) < total_qc_metrics.shape[1]:
                     total_qc_metrics_for_reg = total_qc_metrics[:, keep_metrics]
 
-                total_qc_metrics_mat_inv = np.linalg.inv(total_qc_metrics_for_reg.T.dot(total_qc_metrics_for_reg))
-
-                pred_slopes = total_qc_metrics_mat_inv.dot(total_qc_metrics_for_reg[pred_mask, :].T).dot(z_scores[:, pred_mask].T)
-                pred2_slopes = total_qc_metrics_mat_inv.dot(total_qc_metrics_for_reg[pred_mask, :].T).dot(np.power(z_scores[:, pred_mask], 2).T)
+                # The average HuGE adjustment can be a linear combination of
+                # the other metrics. Solve both moments on the design directly.
+                # Preserve the original full-design Gram matrix and masked RHS
+                # by zeroing excluded responses rather than dropping rows.
+                response = np.where(pred_mask, z_scores, 0.0).T
+                moments = np.column_stack((response, np.square(response)))
+                slopes = np.linalg.lstsq(total_qc_metrics_for_reg, moments, rcond=None)[0]
+                pred_slopes, pred2_slopes = np.hsplit(slopes, 2)
 
                 runtime.total_qc_metric_betas[keep_metrics] = np.mean(pred_slopes, axis=1)
                 runtime.total_qc_metric2_betas[keep_metrics] = np.mean(pred2_slopes, axis=1)
@@ -655,9 +659,22 @@ def correct_beta_tildes(
                 log_fn("Mean slopes for square are %s (+ %s) " % (runtime.total_qc_metric2_betas, runtime.total_qc_metric2_intercept), trace_level)
 
             if runtime.gene_covariate_names is not None:
-                param_names = ["%s_beta" % runtime.gene_covariate_names[i] for i in range(len(runtime.gene_covariate_names)) if i != runtime.gene_covariate_intercept_index] + ["%s2_beta" % runtime.gene_covariate_names[i] for i in range(len(runtime.gene_covariate_names)) if i != runtime.gene_covariate_intercept_index]
-                param_values = np.append(runtime.total_qc_metric_betas, runtime.total_qc_metric2_betas)
-                runtime._record_params(dict(zip(param_names, param_values)), record_only_first_time=True)
+                # Gene-level slopes already use the bare covariate names.
+                names = [name for i, name in enumerate(runtime.gene_covariate_names)
+                         if i != runtime.gene_covariate_intercept_index]
+                count = len(runtime.total_qc_metric_betas)
+                if getattr(runtime, "debug_only_avg_huge", False):
+                    names = ["huge_adjustment"]
+                elif count == len(names) + 1:
+                    names.append("huge_adjustment")
+                if len(names) != count:
+                    names = ["metric_%d" % i for i in range(count)]
+                params = {}
+                for moment, values in (("mean", runtime.total_qc_metric_betas),
+                                       ("second_moment", runtime.total_qc_metric2_betas)):
+                    for name, value in zip(names, values):
+                        params["gene_set_qc_%s_%s_beta" % (name, moment)] = value
+                runtime._record_params(params, record_only_first_time=True)
 
         else:
             z_scores = np.zeros(beta_tildes.shape)
