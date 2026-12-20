@@ -146,7 +146,7 @@ class HugeRealGwasRegressionTest(unittest.TestCase):
 
     def test_real_gwas_huge_matches_symmetric_reference(self) -> None:
         # Keep the archived program and the legacy timing baseline intact.
-        # Apply only the three intentional boundary differences in a temporary
+        # Apply only the intentional boundary differences in a temporary
         # copy so the legacy downstream calculations remain unchanged.
         source = (self.repo_root / "legacy/priors.py").read_text()
         # Anchor the change on the rightward scan, regardless of indentation.
@@ -163,6 +163,21 @@ class HugeRealGwasRegressionTest(unittest.TestCase):
         ):
             self.assertEqual(source.count(before), 1, before)
             source = source.replace(before, after)
+        # Independent first-gap reference: trim an entire extension after the
+        # legacy scan if no qualifying pair connects it to the fixed core.
+        marker = "#if we have MAF, approximate LD by MAF"
+        self.assertEqual(source.count(marker), 1)
+        indent = source[:source.index(marker)].rsplit("\n", 1)[-1]
+        trim = """core_hits = region_inds[var_p[region_inds] < max_signal_p]
+for side in (-1, 1):
+    edge = region_inds[0] if side < 0 else region_inds[-1]
+    outside = (var_pos - var_pos[edge]) * side > 0
+    hits = np.flatnonzero(outside & region_vars & (var_p < max_signal_p))
+    if hits.size and (not core_hits.size or
+            min(side * var_pos[hits]) - max(side * var_pos[core_hits]) >= signal_min_sep):
+        region_vars[outside] = False
+"""
+        source = source.replace(marker, trim.replace("\n", "\n" + indent) + marker)
         reference = self.tmpdir / "symmetric_reference.py"
         reference.write_text(source)
         reference_prefix = self.tmpdir / "symmetric_real_gwas"

@@ -40,6 +40,27 @@ class HugeSignalWindowTest(unittest.TestCase):
         p = [1e-8, 1e-10, 1e-20, 1e-10, 1e-8]
         np.testing.assert_array_equal(self.window(pos, p), [False, True, True, True, False])
 
+    def test_first_gap_uses_qualifying_support_inside_fixed_window(self):
+        # The weak edge stays in the core but cannot bridge a 100 kb gap.
+        for distance, accepted in [(99999, True), (100000, False), (110000, False)]:
+            pos = np.array([1000000, 1150000, 1180000, 1250000, 1180000 + distance])
+            p = [1e-60, 1e-19, 1e-16, 1e-5, 1e-9]
+            expected = [True, True, True, True, accepted]
+            with self.subTest(distance=distance):
+                np.testing.assert_array_equal(self.window(pos, p), expected)
+                mirrored = 2000000 - pos[::-1]
+                np.testing.assert_array_equal(self.window(mirrored, p[::-1]), expected[::-1])
+
+    def test_first_gap_does_not_bypass_rebound_check_at_weak_edge(self):
+        pos = [1000000, 1150000, 1200000, 1250000, 1260000]
+        p = [1e-60, 1e-7, 1e-40, 0.1, 1e-20]
+        np.testing.assert_array_equal(self.window(pos, p), [True, True, True, True, False])
+
+    def test_core_without_qualifying_support_stays_intact(self):
+        pos = [740000, 750000, 1000000, 1250000, 1260000]
+        p = [0.1, 0.1, 1e-5, 0.1, 0.1]
+        np.testing.assert_array_equal(self.window(pos, p), [False, True, True, True, False])
+
     def test_weak_variants_do_not_bridge_a_gap(self):
         # On each side a weak variant lies between the last accepted SNP
         # and a stronger association beyond the separation threshold.
