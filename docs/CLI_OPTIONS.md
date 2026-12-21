@@ -5,14 +5,14 @@ Do not edit manually; run `scripts/generate_cli_manifest.py`.
 
 ## Summary
 
-- Total options: `379`
+- Total options: `384`
 - `method_required`: `20`
-- `method_optional`: `209`
-- `engineering`: `121`
+- `method_optional`: `213`
+- `engineering`: `122`
 - `experimental`: `2`
 - `compat_alias`: `19`
 - `debug_only`: `8`
-- visibility `expert`: `335`
+- visibility `expert`: `340`
 - visibility `hidden`: `9`
 - visibility `normal`: `35`
 
@@ -131,6 +131,10 @@ Do not edit manually; run `scripts/generate_cli_manifest.py`.
 | `--hold-out-chrom` | `expert` | `yes` | `expert_help` | `hold_out_chrom` | `None` | - |
 | `--increase-filter-gene-set-p` | `expert` | `yes` | `expert_help` | `increase_filter_gene_set_p` | `0.01` | - |
 | `--independent-betas-only` | `expert` | `yes` | `advanced_workflows` | `independent_betas_only` | `False` | for pure betas runs, compute only independent beta_uncorrected and skip the covariance-backed beta solve |
+| `--ld-merge-r2` | `expert` | `yes` | `expert_help` | `ld_merge_r2` | `None` | Experimental minimum lead dosage r-squared for merging significant HuGE groups within 2 Mb (requires --ld-reference) |
+| `--ld-mode` | `expert` | `yes` | `expert_help` | `ld_mode` | `None` | With --ld-reference, share one signal across compatible windows (shared, default), also test secondary signals (combined), or retain native scores (audit) |
+| `--ld-reference` | `expert` | `yes` | `expert_help` | `ld_reference` | `None` | Use a local indexed HuGE reference for LD-aware signals (experimental) |
+| `--ld-reference-build` | `expert` | `yes` | `expert_help` | `ld_reference_build` | `None` | Expected GWAS assembly for checking the LD panel |
 | `--learn-window` | `expert` | `yes` | `expert_help` | `learn_window` | `False` | - |
 | `--linear` | `expert` | `yes` | `expert_help` | `linear` | `None` | - |
 | `--max-abs-mcse-d` | `normal` | `yes` | `core_help` | `max_abs_mcse_d` | `None` | stop Gibbs once monitored gene-probability MCSE is below this absolute threshold |
@@ -351,6 +355,7 @@ Do not edit manually; run `scripts/generate_cli_manifest.py`.
 | `--huge-statistics-out` | `expert` | `no` | `expert_help` | `huge_statistics_out` | `None` | write HuGE statistics cache for faster reruns |
 | `--ignore-genes` | `expert` | `no` | `expert_help` | `ignore_genes` | `["NA"]` | - |
 | `--ignore-negative-exp-beta` | `expert` | `no` | `expert_help` | `ignore_negative_exp_beta` | `-` | - |
+| `--ld-qc-out` | `expert` | `no` | `expert_help` | `ld_qc_out` | `None` | Write significant-lead reference matches, MAF checks and merge decisions to TSV or TSV.gz |
 | `--log-file` | `expert` | `no` | `core_help` | `log_file` | `None` | write structured run logs to this file |
 | `--max-gb` | `expert` | `no` | `expert_help` | `max_gb` | `2.0` | - |
 | `--max-read-entries-at-once` | `expert` | `no` | `expert_help` | `max_read_entries_at_once` | `None` | - |

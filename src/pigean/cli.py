@@ -562,6 +562,13 @@ parser.add_option("","--debug-zero-sparse",action="store_true") #
 parser.add_option("","--debug-just-check-header",action="store_true") #
 parser.add_option("","--debug-only-avg-huge",action="store_true")
 
+# Optional lead-level diagnostics and experimental LD clumping
+parser.add_option("", "--ld-reference", default=None, help="Use a local indexed HuGE reference for LD-aware signals (experimental)")
+parser.add_option("", "--ld-mode", type="choice", choices=["audit", "shared", "combined"], default=None, help="With --ld-reference, share one signal across compatible windows (shared, default), also test secondary signals (combined), or retain native scores (audit)")
+parser.add_option("", "--ld-reference-build", type="choice", choices=["GRCh37", "GRCh38"], default=None, help="Expected GWAS assembly for checking the LD panel")
+parser.add_option("", "--ld-qc-out", default=None, help="Write significant-lead reference matches, MAF checks and merge decisions to TSV or TSV.gz")
+parser.add_option("", "--ld-merge-r2", type=float, default=None, help="Experimental minimum lead dosage r-squared for merging significant HuGE groups within 2 Mb (requires --ld-reference)")
+
 _OPTION_SUMMARY_BY_FLAG = {
     "--X-in": "load one or more sparse gene-set matrix files directly",
     "--X-list": "load a file listing sparse gene-set matrix inputs",
@@ -1485,6 +1492,19 @@ def _validate_advanced_option_dispatch(_options, _cli_dests, _config_dests):
         bail(str(error))
     # HuGE cache read/write dispatch must be explicit.
     _options.max_probability = validate_max_probability(_options.max_probability, bail_fn=bail)
+    if _options.ld_reference is not None:
+        if _options.huge_statistics_in is not None or _options.gwas_in is None:
+            bail("--ld-reference requires --gwas-in without --huge-statistics-in")
+        if _options.ld_mode is not None and _options.ld_merge_r2 is not None:
+            bail("--ld-mode and --ld-merge-r2 cannot be combined")
+        if _options.ld_merge_r2 is not None and not 0 < _options.ld_merge_r2 <= 1:
+            bail("--ld-merge-r2 must be in (0, 1]")
+        if _options.ld_qc_out is not None:
+            for src in (_options.ld_reference, _options.gwas_in):
+                if os.path.realpath(_options.ld_qc_out) == os.path.realpath(src):
+                    bail("--ld-qc-out must differ from the reference and GWAS input")
+    elif any(v is not None for v in (_options.ld_mode, _options.ld_merge_r2, _options.ld_reference_build, _options.ld_qc_out)):
+        bail("--ld-mode, --ld-merge-r2, --ld-qc-out and --ld-reference-build require --ld-reference")
     if _options.gwas_z_source not in ("auto", "p", "beta-se"):
         bail("--gwas-z-source must be auto, p, or beta-se")
     if _options.gwas_z_source != "auto" and (_options.huge_statistics_in is not None or _options.gwas_in is None):

@@ -62,6 +62,7 @@ Use this as the index for the repo documentation set.
 - [Optional preparation arithmetic](docs/PREPARATION_ARITHMETIC.md): startup selector, four-trait runtime/memory measurements, and the unresolved NAFLD trajectory qualification
 - [Preparation defaults](docs/PREPARATION_ARITHMETIC.md): faster genetic-input Gibbs preparation, independent opt-outs and memory limits
 - [Stable inner variance](docs/INNER_CENTERED_VARIANCE.md): numerical stopping correction, NAFLD output changes and EAGGL release review
+- [Optional LD reference](docs/PIGEAN_CLI_REFERENCE.md#optional-ld-reference-experimental) for raw GWAS. Standard HuGE requires no panel. With a matched panel, inspect lead matches using `--ld-mode audit` before trying shared competition.
 - Raw-GWAS variant QC keeps sample-size-eligible genome-wide-significant candidates within 250 kb of a genome-wide-significant variant that passes ordinary QC. Use `--regional-retain-p-value 0` for strict filtering. [GWAS input options](docs/PIGEAN_CLI_REFERENCE.md)
 - [Gibbs sampling defaults](docs/GIBBS_SAMPLING_DEFAULTS.md): adaptive stopping for single-trait GWAS, the fixed-budget opt-out, qualification and limitations
 - `docs/PIGEAN_DASHBOARD.md`: post-processing dashboard for existing PIGEAN/EAGGL outputs

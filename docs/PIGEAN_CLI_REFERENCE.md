@@ -94,6 +94,24 @@ PIGEAN logs the resolved QC sources and settings plus the input count, sample-si
 
 Earlier versions measured the first rightward gap from the left edge and could omit endpoints. Correcting this can combine previously separate leads and change gene scores even if the retained SNPs are identical. Proximity alone cannot establish whether two signals are independent. Rebuild cached HuGE scores from the GWAS to apply the corrected search.
 
+#### Optional LD reference (experimental)
+
+Standard HuGE runs unchanged without a panel. With raw GWAS input, attach one indexed file for the same assembly and an appropriate population. For example, add the following arguments to inspect matches while retaining the original scores.
+
+```bash
+--ld-reference eur.ld --ld-reference-build GRCh37 --ld-mode audit --ld-qc-out leads.tsv.gz
+```
+
+The optional `--ld-reference-build` check compares your declared assembly with panel metadata. There is no liftover or ancestry inference. Precomputed HuGE statistics lack the required variant data. A maintainer can build the indexed file once from a SNP-major PLINK archive by running `python scripts/build_ld_reference.py source.zip eur.ld --population EUR --build GRCh37` in the package environment.
+
+- **Shared** is the experimental default when supplying `--ld-reference`. For independent native leads with P ≤ 5e-8 up to 2 Mb apart, compare the weaker absolute Z with the magnitude predicted by the stronger Z and reference LD. Require a genome-wide significant prediction and agreement within two estimated standard errors including reference uncertainty. Compare directly to retained leads only. A compatible weaker lead loses its entire separate signal probability. Its genes still compete for the stronger signal's fixed total Bayes factor, with secondary weights bounded by the strongest linked r². This can change direct evidence, gene priors and gene-set rankings.
+- **Combined** (`--ld-mode combined`) also tries one secondary lead within each eligible native group. Require excess above the two-sided 5e-8 Z threshold after allowing for the primary and again for nearby retained significant leads, including possible directions of effect. Skip unresolved comparisons. Partition matched members by stronger absolute dosage correlation and leave ties or unavailable members with the primary. This heuristic can miss real signals or add spurious ones when GWAS coverage or LD differs. It does not establish conditional independence.
+- **Audit** (`--ld-mode audit`) reports compatible matches and maximum available r² without adjusting scores. A separate sensitivity option `--ld-merge-r2` (for example, 0.8) instead joins native groups at the chosen r² threshold subject to the native frequency bound. Use this option without `--ld-mode`. It recomputes competition on their union.
+
+The reference check follows ordinary variant QC and skips chromosomes with supplied credible sets. Match by chromosome and position, using rs identifiers (RSID or ID) and unordered REF/ALT, A1/A2 or EA/NEA when provided. No strand rescue is attempted. Only uniquely matched complete, variable autosomal SNPs with reference minor allele count ≥20 are eligible for shared or combined decisions. Audit can report the maximum r² for ambiguous matches. An invalid GWAS frequency or an absolute minor allele frequency discrepancy over 0.10 disables that match. Missing frequency skips that comparison. The underlying GWAS row remains available to native HuGE.
+
+The log and `--params-out` give coverage, decisions and reference provenance. The optional `--ld-qc-out` table shows the original lead and group size, match status and frequencies. In shared and combined modes `best_prior_pos` identifies the retained anchor for a discounted lead. `discount_residual` records the standardized discrepancy. See `secondary_pos`, `secondary_residual` and `split_status` for secondary decisions. Only the hard merge sensitivity option fills `merged_into_pos`.
+
 HuGE cache build:
 
 ```bash

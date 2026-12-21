@@ -1192,6 +1192,7 @@ def filter_huge_variants_for_signal_search(
     regional_retain_window_bp=250000,
     force_retain_posterior=None,
     force_retain_p_value=None,
+    return_keep_indices=False,
 ):
     sample_size_keep = compute_huge_variant_qc_mask(
         var_se2,
@@ -1246,6 +1247,9 @@ def filter_huge_variants_for_signal_search(
 
     variant_qc["regional_rescued"] = regional_rescued
     variant_qc["threshold_rescued"] = threshold_rescued
+
+    if return_keep_indices:
+        variant_qc["ld_indices"] = np.flatnonzero(variants_keep)
 
     var_pos = var_pos[variants_keep]
     var_p = var_p[variants_keep]
