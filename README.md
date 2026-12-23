@@ -28,7 +28,8 @@ Follow the [single-trait workflow](docs/eaggl/WORKFLOWS.md#analyze-one-trait) to
 ## Where To Begin
 
 If you want to run the code:
-- Start with `docs/PIGEAN_CLI_REFERENCE.md` for PIGEAN or `docs/eaggl/CLI_REFERENCE.md` for EAGGL.
+- Start with the [single-trait PIGEAN workflow](docs/PIGEAN_CLI_REFERENCE.md#single-trait-gwas-with-mouse-and-msigdb) or the [EAGGL CLI reference](docs/eaggl/CLI_REFERENCE.md).
+- PIGEAN can [resolve older gene symbols](docs/PIGEAN_CLI_REFERENCE.md#resolving-older-gene-symbols) in the distance correction using the supplied gene map. This works with or without an LD reference.
 - Then use the minimal setup and example commands in `README.md` below.
 
 If you want to follow the paper or understand the scientific method:

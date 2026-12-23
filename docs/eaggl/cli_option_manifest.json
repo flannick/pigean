@@ -50,7 +50,7 @@
       "source_line": 106,
       "summary": "load one or more sparse gene-set matrix files directly",
       "type": null,
-      "usage_references": 170
+      "usage_references": 171
     },
     {
       "action": "append",
@@ -596,7 +596,7 @@
       "source_line": 273,
       "summary": "load a JSON config file; explicit CLI flags override config values",
       "type": null,
-      "usage_references": 58
+      "usage_references": 61
     },
     {
       "action": null,
@@ -911,7 +911,7 @@
       "source_line": 272,
       "summary": "force deterministic random seed behavior (seed=0 unless --seed is set)",
       "type": null,
-      "usage_references": 60
+      "usage_references": 62
     },
     {
       "action": null,
@@ -1730,7 +1730,7 @@
       "source_line": 301,
       "summary": null,
       "type": "float",
-      "usage_references": 23
+      "usage_references": 24
     },
     {
       "action": "store_true",
@@ -2381,7 +2381,7 @@
       "source_line": 171,
       "summary": null,
       "type": null,
-      "usage_references": 88
+      "usage_references": 90
     },
     {
       "action": null,
@@ -2402,7 +2402,7 @@
       "source_line": 132,
       "summary": null,
       "type": null,
-      "usage_references": 42
+      "usage_references": 43
     },
     {
       "action": null,
@@ -3326,7 +3326,7 @@
       "source_line": 180,
       "summary": null,
       "type": null,
-      "usage_references": 68
+      "usage_references": 70
     },
     {
       "action": null,
@@ -4776,7 +4776,7 @@
       "source_line": 307,
       "summary": null,
       "type": "int",
-      "usage_references": 46
+      "usage_references": 47
     },
     {
       "action": null,
@@ -5385,7 +5385,7 @@
       "source_line": 514,
       "summary": null,
       "type": "int",
-      "usage_references": 26
+      "usage_references": 29
     },
     {
       "action": null,
@@ -5511,7 +5511,7 @@
       "source_line": 262,
       "summary": null,
       "type": null,
-      "usage_references": 85
+      "usage_references": 86
     },
     {
       "action": "store_true",
@@ -6120,7 +6120,7 @@
       "source_line": 274,
       "summary": "print the fully resolved mode/options JSON and exit",
       "type": null,
-      "usage_references": 132
+      "usage_references": 134
     },
     {
       "action": null,
@@ -6393,7 +6393,7 @@
       "source_line": 271,
       "summary": "set explicit random seed for deterministic reproducibility checks",
       "type": "int",
-      "usage_references": 43
+      "usage_references": 44
     },
     {
       "action": null,

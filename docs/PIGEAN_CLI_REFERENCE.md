@@ -39,27 +39,34 @@ Typical user workflow:
 
 ## Common command shapes
 
-Full workflow from raw inputs:
+### Single-trait GWAS with mouse and MSigDB
+
+This example uses the bundled GRCh37 files and GWAS columns `CHROM`, `POS`, `P`, `N` and `SE`. Change the column names to match your data. Omit `--gwas-se-col` if observed standard errors are unavailable. The separate inverse-variance filter requires observed uncertainty.
 
 ```bash
 mkdir -p results
+ref=bundles/model_large-2026.02.22/data
 
 PYTHONPATH=src python -m pigean gibbs \
-  --config config/profiles/gwas.default.json \
-  --X-in bundles/model_large-2026.02.22/data/gene_set_list_mouse_2024.txt \
-  --gene-map-in bundles/model_large-2026.02.22/data/portal_gencode.gene.map \
-  --gene-loc-file bundles/model_large-2026.02.22/data/NCBI37.3.plink.gene.loc \
-  --gene-loc-file-huge bundles/model_large-2026.02.22/data/NCBI37.3.plink.gene.exons.loc \
+  --X-in "$ref/gene_set_list_mouse_2024.txt" \
+  --X-in "$ref/gene_set_list_msigdb_nohp.txt" \
+  --gene-map-in "$ref/portal_gencode.gene.map" \
+  --gene-loc-file "$ref/NCBI37.3.plink.gene.loc" \
+  --gene-loc-file-huge "$ref/refGene_hg19_TSS.subset.loc" \
+  --exons-loc-file-huge "$ref/NCBI37.3.plink.gene.exons.loc" \
   --gwas-in path/to/trait.sumstats.tsv.gz \
-  --gwas-chrom-col CHROM \
-  --gwas-pos-col POS \
-  --gwas-p-col P \
-  --gwas-n-col N \
+  --gwas-chrom-col CHROM --gwas-pos-col POS \
+  --gwas-p-col P --gwas-n-col N --gwas-se-col SE \
+  --seed 1 --deterministic --num-chains 10 \
+  --max-num-gene-sets 5000 --output-detail full \
   --gene-stats-out results/trait.gene_stats.out.gz \
   --gene-set-stats-out results/trait.gene_set_stats.out.gz \
-  --pigean-rerun-bundle-out results/trait.pigean_rerun_bundle.tar.gz \
   --params-out results/trait.params.out.gz
 ```
+
+This command uses the default gene-set screen and adaptive stopping. For a matched LD panel, see [optional LD reference](#optional-ld-reference-experimental). Supplying a panel selects shared competition by default. With no panel the run uses native HuGE.
+
+**Reproducing earlier runs.** The Gibbs default for `--filter-gene-set-p` is 0.01. An explicit 0.005 selects a stricter screen. Allowing more annotations can increase runtime and change which sets compete for the same evidence. The threshold controls entry into the fit. It is separate from the learned prior inclusion probability and the convergence checks. For the previous fixed-length run, specify `--gibbs-schedule retained`. Adding a rerun bundle to this example changes eligibility for automatic export-QC stopping. Check the [schedule and compatibility rules](GIBBS_SAMPLING_DEFAULTS.md).
 
 `--params-out` is the resolved run record. It includes learned/internal quantities such as `p`, `sigma2`, Gibbs diagnostics, and other stage-specific outputs, and it also includes the resolved CLI/config state under `option_*` rows so the effective run settings can be reconstructed after the fact.
 
@@ -173,9 +180,15 @@ The practical controls are summarized in `docs/GIBBS_STOPPING.md`. Use `--max-nu
 | `--Xd-in` | read one or more dense gene-set files |
 | `--Xd-list` | read a file listing dense gene-set inputs |
 | `--gene-map-in` | map input gene identifiers onto the runtime gene space |
-| `--gene-loc-file` | gene-location file for general runtime alignment |
+| `--gene-loc-file` | gene intervals for distance-based correlation and gene-set standard errors |
 | `--gene-loc-file-huge` | gene/exon location file for HuGE |
 | `--exons-loc-file-huge` | explicit exon-location file for HuGE if separate from `--gene-loc-file-huge` |
+
+#### Resolving older gene symbols
+
+PIGEAN uses the literal gene symbol in `--gene-loc-file` first. If a modeled gene has no exact match, PIGEAN can use an older symbol from that file through the existing `--gene-map-in` mapping. The alias must resolve to one modeled gene and the gene must have one unambiguous interval. An interval occupied by another modeled gene or claimed by multiple fallback candidates is skipped. The log reports the number of recovered locations when any are found.
+
+This happens automatically with or without LD. The resolved positions enter the distance correlation used to correct gene-set standard errors. They can change which gene sets pass the screen and their fitted effects. HuGE still uses its own gene and exon files for variant assignment. No new reference files or flags are needed for the fallback.
 
 ### GWAS inputs
 
@@ -316,7 +329,7 @@ Notes:
 |---|---|
 | `--min-gene-set-size` | minimum retained gene-set size after runtime filtering |
 | `--filter-gene-set-metric-z` | post-read gene-set QC metric threshold; values `<= 0` disable the QC-metric filter |
-| `--filter-gene-set-p` | prefilter gene sets by association p-value |
+| `--filter-gene-set-p` | prefilter gene sets by association p-value (Gibbs default 0.01) |
 | `--max-gene-set-read-p` | max p-value to keep in the initial read/beta stage |
 | `--no-filter-negative` | keep negative beta-tilde gene sets rather than dropping them |
 | `--gene-stats-out` | gene-level output table |

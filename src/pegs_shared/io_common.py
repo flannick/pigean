@@ -420,6 +420,7 @@ def parse_gene_map_file(
     gene_map_new_gene_col=2,
     allow_multi=False,
     bail_fn=None,
+    ambiguous_aliases=None,
 ):
     if bail_fn is None:
         bail_fn = _default_bail
@@ -445,6 +446,10 @@ def parse_gene_map_file(
                     gene_label_map[orig_gene] = set()
                 gene_label_map[orig_gene].add(new_gene)
             else:
+                # Preserve last-row mapping for existing callers. Location fallback
+                # needs to distinguish conflicting targets from repeated rows.
+                if ambiguous_aliases is not None and gene_label_map.get(orig_gene, new_gene) != new_gene:
+                    ambiguous_aliases.add(orig_gene)
                 gene_label_map[orig_gene] = new_gene
     return gene_label_map
 

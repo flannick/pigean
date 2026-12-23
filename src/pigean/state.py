@@ -388,6 +388,7 @@ class PhewasLabelState:
     gene_to_positive_controls: IndexMap | None = None
     gene_to_case_count_logbf: FloatMap | None = None
     gene_label_map: object | None = None
+    ambiguous_location_aliases: frozenset = frozenset()
     default_pheno: str = "__default__"
     phenos: OptionalStringList = None
     pheno_to_ind: IndexMap | None = None
@@ -5206,6 +5207,8 @@ class PigeanState(object):
 
             unique_genes = np.array([True] * len(self.genes))
             location_genes = {}
+            alias_locations = {}
+            labels = self.gene_label_map or {}
             with open(gene_loc_file) as gene_loc_fh:
                 for line in gene_loc_fh:
                     cols = line.strip('\n').split()
@@ -5213,6 +5216,14 @@ class PigeanState(object):
                         bail("Format for --gene-loc-file is:\n\tgene_id\tchrom\tstart\tstop\tstrand\tgene_name\nOffending line:\n\t%s" % line)
                     gene_name = cols[5]
                     if gene_name not in self.gene_to_ind:
+                        # Older location files can still name a gene by an alias.
+                        # Defer fallback so a literal match anywhere wins.
+                        target = labels.get(gene_name)
+                        if isinstance(target, (set, frozenset)) and len(target) == 1:
+                            target = next(iter(target))
+                        if (isinstance(target, str) and target in self.gene_to_ind
+                                and gene_name not in self.ambiguous_location_aliases):
+                            alias_locations.setdefault(target, set()).add((cols[1], int(cols[2]), int(cols[3])))
                         continue
 
                     chrom = cols[1]
@@ -5238,6 +5249,14 @@ class PigeanState(object):
                             location_genes[location] = gene_name
                     else:
                         location_genes[location] = gene_name
+
+            # Only fill the distance lookup. Keep HuGE positions, the duplicate
+            # policy for literal names and the set of modeled genes unchanged.
+            rescued = dict(pigean_y_inputs_core.unique_missing_locations(
+                alias_locations, self.gene_locations, location_genes))
+            if rescued:
+                self.gene_locations.update(rescued)
+                log("Resolved %d missing gene locations by alias for distance correlations" % len(rescued))
 
             #now subset down the duplicate locations
             self._subset_genes(unique_genes, skip_V=True, skip_scale_factors=True)
