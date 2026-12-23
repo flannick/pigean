@@ -175,6 +175,10 @@ def build_main_y_read_contract(options):
         credible_sets_pos_col=options.credible_sets_pos_col,
         credible_sets_ppa_col=options.credible_sets_ppa_col,
     )
+    if getattr(options, "ld_reference", None) is not None:
+        read_kwargs.update(ld_reference=options.ld_reference, ld_reference_build=options.ld_reference_build,
+                           ld_merge_r2=options.ld_merge_r2, ld_qc_out=options.ld_qc_out,
+                           ld_mode=options.ld_mode or ("audit" if options.ld_merge_r2 is not None else "shared"))
     return YReadContract(primary_inputs=primary_inputs, read_kwargs=read_kwargs)
 
 

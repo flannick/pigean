@@ -388,6 +388,7 @@ class PhewasLabelState:
     gene_to_positive_controls: IndexMap | None = None
     gene_to_case_count_logbf: FloatMap | None = None
     gene_label_map: object | None = None
+    ambiguous_location_aliases: frozenset = frozenset()
     default_pheno: str = "__default__"
     phenos: OptionalStringList = None
     pheno_to_ind: IndexMap | None = None
@@ -2136,7 +2137,13 @@ class PigeanState(object):
 
         log("Reading --gwas-in file %s" % gwas_in, INFO)
 
-        with open_gz(gwas_in) as gwas_fh:
+        from contextlib import nullcontext
+        ld_context = nullcontext()
+        if kwargs.get("ld_reference") is not None:
+            from . import ld_reference as ld
+            ld_context = ld.open_reference(kwargs["ld_reference"], kwargs.get("ld_reference_build"), bail,
+                                           kwargs.get("ld_qc_out"))
+        with open_gz(gwas_in) as gwas_fh, ld_context as panel:
 
             split_char = None
             header_line = gwas_fh.readline().strip('\n')
@@ -2177,6 +2184,11 @@ class PigeanState(object):
             if gwas_filter_col is not None:
                 filter_col = _get_col(gwas_filter_col, header_cols)
 
+            read_identity = ld.identity_reader(header_cols) if panel is not None else None
+            ld_mode = kwargs.get("ld_mode", "audit")
+            precise_p = {}
+            shared_columns = {}
+            ld_has_freq = panel is not None and freq_col is not None
             chrom_pos_p_beta_se_freq = {}
             seen_chrom_pos = {}
 
@@ -2242,6 +2254,10 @@ class PigeanState(object):
                         p = None
                     if p is not None:
                         min_p = 1e-250
+                        if panel is not None and p <= min_p and gwas_z_source != "beta-se":
+                            # Never borrow a second allele's unclipped statistic.
+                            by_pos = precise_p.setdefault(str(chrom), {})
+                            by_pos[int(pos)] = p if p / 2 > 0 and int(pos) not in by_pos else min_p
                         if p < min_p:
                             p = min_p
 
@@ -2335,11 +2351,12 @@ class PigeanState(object):
                 freq = None
                 if freq_col is not None:
                     try:
-                        freq = float(cols[freq_col])
+                        raw_freq = freq = float(cols[freq_col])
                         if freq > 1 or freq < 0:
                             warn("Skipping invalid freq value %s" % freq)
                             freq = None
                     except ValueError:
+                        raw_freq = None if cols[freq_col].upper() in ("NA", ".", "") else np.inf
                         if not cols[freq_col] == "NA":
                             warn("Skipping unconvertible n value %s" % (cols[freq_col]))
                         freq = None
@@ -2352,6 +2369,14 @@ class PigeanState(object):
                 if gwas_z_source == "beta-se":
                     # Preserve row identity even for duplicate positions. Used only for diagnostics.
                     variant += (observed_p,)
+                if ld_has_freq:
+                    # Keep invalid frequencies distinct from missing for LD QC only.
+                    variant += (raw_freq,)
+                if read_identity is not None:
+                    # Only significant rows can become LD leads. Retain identity
+                    # if the p value still needs to be derived from beta and SE.
+                    identity = read_identity(cols) if p is None or not p > ld.LEAD_P else (None, None)
+                    variant += (identity,)
                 chrom_pos_p_beta_se_freq[chrom].append(variant)
                 if chrom not in seen_chrom_pos:
                     seen_chrom_pos[chrom] = set()
@@ -2607,6 +2632,7 @@ class PigeanState(object):
                         variant_qc,
                     ) = _pigean_huge_module().filter_huge_variants_for_signal_search(
                         self,
+                        return_keep_indices=(ld_has_freq or read_identity is not None) and not learn_params,
                         var_pos=var_pos,
                         var_p=var_p,
                         var_beta=var_beta,
@@ -2654,6 +2680,40 @@ class PigeanState(object):
                             )
                         )
 
+                    ld_groups = None
+                    signal_plan = None
+                    if panel is not None and not learn_params:
+                        if input_credible_set_info.get(chrom):
+                            panel.counts["credible_set_chromosomes_skipped"] += 1
+                        else:
+                            identities = None
+                            if read_identity is not None:
+                                identities = [vars_zipped[-1][j] for j in variant_qc["ld_indices"]]
+
+                            ld_freq = None
+                            if ld_has_freq:
+                                raw = vars_zipped[-2 if read_identity is not None else -1]
+                                ld_freq = np.array(raw, dtype=float)[variant_qc["ld_indices"]]
+
+                            def native_mask(i):
+                                return self._build_huge_signal_region_mask(
+                                    var_pos, var_p, var_logp, var_freq, i, signal_window_size,
+                                    signal_min_sep, max_signal_p, max_clump_ld, signal_max_logp_ratio,
+                                )
+
+                            if ld_mode == "audit":
+                                ld_groups = ld.group_leads(
+                                    panel, chrom, var_pos, var_p, ld_freq, identities, native_mask,
+                                    kwargs.get("ld_merge_r2"), max_clump_ld,
+                                )
+                            else:
+                                from . import ld_signals
+                                signal_plan = ld_signals.plan_signals(
+                                    panel, chrom, var_pos, var_p, ld_freq, identities, native_mask,
+                                    precise_p.get(str(chrom), {}), ld_mode == "combined",
+                                )
+                                ld_columns = {}
+
                     variants_left = np.full(len(var_pos), True)
                     cs_ignore = np.full(len(var_pos), False)
                     while np.sum(variants_left) > 0:
@@ -2691,23 +2751,34 @@ class PigeanState(object):
                                     variants_left = np.logical_and(variants_left, ~cs_ignore)
 
                                 # Get the lowest p-value remaining variant.
-                                i = self._select_huge_lead_variant_index(var_p, variants_left)
+                                if signal_plan is not None and signal_plan.pending is not None:
+                                    i = signal_plan.pending
+                                else:
+                                    i = self._select_huge_lead_variant_index(var_p, variants_left)
 
                             #we will do this if there was no credible set, or if the credible set just gave us the top variant
                             #if it just gave us the top variant, then we expand around the lead SNP in the credible set
 
-                            region_vars = self._build_huge_signal_region_mask(
-                                var_pos=var_pos,
-                                var_p=var_p,
-                                var_logp=var_logp,
-                                var_freq=var_freq,
-                                lead_index=i,
-                                signal_window_size=signal_window_size,
-                                signal_min_sep=signal_min_sep,
-                                max_signal_p=max_signal_p,
-                                max_clump_ld=max_clump_ld,
-                                signal_max_logp_ratio=signal_max_logp_ratio,
-                            )
+                            if signal_plan is not None and i in signal_plan.groups:
+                                region_vars = np.zeros(len(var_pos), dtype=bool)
+                                region_vars[signal_plan.take(i)] = True
+                                ld_columns[i] = gene_prob_col_num
+                            elif ld_groups is not None and i in ld_groups:
+                                region_vars = np.zeros(len(var_pos), dtype=bool)
+                                region_vars[ld_groups.pop(i)] = True
+                            else:
+                                region_vars = self._build_huge_signal_region_mask(
+                                    var_pos=var_pos,
+                                    var_p=var_p,
+                                    var_logp=var_logp,
+                                    var_freq=var_freq,
+                                    lead_index=i,
+                                    signal_window_size=signal_window_size,
+                                    signal_min_sep=signal_min_sep,
+                                    max_signal_p=max_signal_p,
+                                    max_clump_ld=max_clump_ld,
+                                    signal_max_logp_ratio=signal_max_logp_ratio,
+                                )
 
                         (variants_left, region_vars, sig_posterior, sig_posterior_detect, min_pos, max_pos) = self._finalize_huge_selected_region(
                             var_pos=var_pos,
@@ -2797,7 +2868,16 @@ class PigeanState(object):
                                 gene_prob_col_num=gene_prob_col_num,
                             )
 
+                    if signal_plan is not None:
+                        for child, (anchor, r2, _) in signal_plan.links.items():
+                            j = ld_columns[child]
+                            self.huge_signal_posteriors[j] = 0.
+                            self.huge_signal_posteriors_for_regression[j] = 0.
+                            shared_columns.setdefault(ld_columns[anchor], {})[j] = r2
+
                 if not learn_params:
+                    if panel is not None:
+                        ld.report(panel, kwargs.get("ld_merge_r2"), self, log, warn, ld_mode)
                     sample_size_kept = qc_totals["sample_size_kept"]
                     eligible = qc_totals["inverse_variance_eligible"]
                     removed = qc_totals["inverse_variance_removed"]
@@ -2921,6 +3001,13 @@ class PigeanState(object):
                 gene_prob_rows_detect=gene_prob_rows_detect,
                 construct_map_to_ind_fn=pegs_construct_map_to_ind,
             )
+            if shared_columns:
+                gene_prob_rows, gene_prob_cols, gene_bf_data = ld_signals.share_columns(
+                    gene_prob_rows, gene_prob_cols, gene_bf_data, shared_columns,
+                )
+                gene_prob_rows_detect, gene_prob_cols_detect, gene_bf_data_detect = ld_signals.share_columns(
+                    gene_prob_rows_detect, gene_prob_cols_detect, gene_bf_data_detect, shared_columns,
+                )
             _pigean_huge_module().align_huge_gene_covariates_to_gene_list(
                 self,
                 gene_prob_gene_list=gene_prob_gene_list,
@@ -5120,6 +5207,8 @@ class PigeanState(object):
 
             unique_genes = np.array([True] * len(self.genes))
             location_genes = {}
+            alias_locations = {}
+            labels = self.gene_label_map or {}
             with open(gene_loc_file) as gene_loc_fh:
                 for line in gene_loc_fh:
                     cols = line.strip('\n').split()
@@ -5127,6 +5216,14 @@ class PigeanState(object):
                         bail("Format for --gene-loc-file is:\n\tgene_id\tchrom\tstart\tstop\tstrand\tgene_name\nOffending line:\n\t%s" % line)
                     gene_name = cols[5]
                     if gene_name not in self.gene_to_ind:
+                        # Older location files can still name a gene by an alias.
+                        # Defer fallback so a literal match anywhere wins.
+                        target = labels.get(gene_name)
+                        if isinstance(target, (set, frozenset)) and len(target) == 1:
+                            target = next(iter(target))
+                        if (isinstance(target, str) and target in self.gene_to_ind
+                                and gene_name not in self.ambiguous_location_aliases):
+                            alias_locations.setdefault(target, set()).add((cols[1], int(cols[2]), int(cols[3])))
                         continue
 
                     chrom = cols[1]
@@ -5152,6 +5249,14 @@ class PigeanState(object):
                             location_genes[location] = gene_name
                     else:
                         location_genes[location] = gene_name
+
+            # Only fill the distance lookup. Keep HuGE positions, the duplicate
+            # policy for literal names and the set of modeled genes unchanged.
+            rescued = dict(pigean_y_inputs_core.unique_missing_locations(
+                alias_locations, self.gene_locations, location_genes))
+            if rescued:
+                self.gene_locations.update(rescued)
+                log("Resolved %d missing gene locations by alias for distance correlations" % len(rescued))
 
             #now subset down the duplicate locations
             self._subset_genes(unique_genes, skip_V=True, skip_scale_factors=True)

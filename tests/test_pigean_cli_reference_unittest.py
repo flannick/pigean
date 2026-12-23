@@ -327,6 +327,13 @@ class PigeanCliReferenceTest(unittest.TestCase):
     def test_reference_documented_flags_are_mapped_to_real_tests(self) -> None:
         documented_flags = sorted(set(re.findall(r"`(--[A-Za-z0-9-]+)`", self.doc_path.read_text(encoding="utf-8"))))
         flag_to_tests = {
+            "--signal-min-sep": ["test_gap_at_minimum_separation_stops_expansion"],
+            "--signal-window-size": ["test_first_gap_uses_qualifying_support_inside_fixed_window"],
+            "--ld-reference": ["test_cli_audit_preserves_gwas_scores", "test_bad_panel_and_unavailable_ld"],
+            "--ld-mode": ["test_cli_audit_preserves_gwas_scores"],
+            "--ld-reference-build": ["test_frequency_checks"],
+            "--ld-merge-r2": ["test_lead_merging_preserves_native_membership_and_fallback"],
+            "--ld-qc-out": ["test_cli_audit_preserves_gwas_scores"],
             "--config": ["test_reference_runtime_flags_round_trip", "test_missing_config_returns_config_error_without_traceback"],
             "--deterministic": ["test_reference_runtime_flags_round_trip", "test_toy_outputs_are_nonempty_and_include_expected_t2d_genes"],
             "--hide-opts": ["test_reference_runtime_flags_round_trip", "test_toy_outputs_are_nonempty_and_include_expected_t2d_genes"],
@@ -345,7 +352,7 @@ class PigeanCliReferenceTest(unittest.TestCase):
             "--gene-loc-file": ["test_reference_matrix_and_schema_flags_round_trip", "test_reference_gene_list_file_mode_runs"],
             "--gene-loc-file-huge": ["test_reference_matrix_and_schema_flags_round_trip", "test_validation_outputs_survive_without_qc_override"],
             "--exons-loc-file-huge": ["test_reference_matrix_and_schema_flags_round_trip"],
-            "--gwas-in": ["test_validation_outputs_survive_without_qc_override", "test_real_gwas_huge_matches_legacy", "test_reference_gwas_and_exome_schema_flags_round_trip", "test_reference_huge_cache_round_trip_runs"],
+            "--gwas-in": ["test_validation_outputs_survive_without_qc_override", "test_real_gwas_huge_matches_symmetric_reference", "test_reference_gwas_and_exome_schema_flags_round_trip", "test_reference_huge_cache_round_trip_runs"],
             "--gwas-chrom-col": ["test_reference_gwas_and_exome_schema_flags_round_trip", "test_reference_huge_cache_round_trip_runs"],
             "--gwas-pos-col": ["test_reference_gwas_and_exome_schema_flags_round_trip", "test_reference_huge_cache_round_trip_runs"],
             "--gwas-p-col": ["test_reference_gwas_and_exome_schema_flags_round_trip", "test_reference_huge_cache_round_trip_runs"],
@@ -416,6 +423,8 @@ class PigeanCliReferenceTest(unittest.TestCase):
             "--params-out": ["test_toy_outputs_are_nonempty_and_include_expected_t2d_genes", "test_validation_outputs_survive_without_qc_override", "test_reference_gene_list_file_mode_runs", "test_reference_huge_cache_round_trip_runs"],
         }
         test_files = [
+            self.repo_root / "tests/test_huge_signal_window.py",
+            self.repo_root / "tests/test_ld_reference.py",
             self.repo_root / "tests/test_gwas_z_source_unittest.py",
             self.repo_root / "tests/test_pigean_cli_reference_unittest.py",
             self.repo_root / "tests/test_pigean_cli_unittest.py",

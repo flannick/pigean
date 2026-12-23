@@ -47,13 +47,30 @@ def read_gene_map(
     *,
     bail_fn,
 ):
+    ambiguous = set()
     runtime_state.gene_label_map = parse_gene_map_file(
         gene_map_in,
         gene_map_orig_gene_col=gene_map_orig_gene_col,
         gene_map_new_gene_col=gene_map_new_gene_col,
         allow_multi=allow_multi,
         bail_fn=bail_fn,
+        ambiguous_aliases=ambiguous,
     )
+    runtime_state.ambiguous_location_aliases = frozenset(ambiguous)
+
+
+def unique_missing_locations(candidates, exact, occupied):
+    """Accept one interval per missing gene, with no competing gene at that interval."""
+    owners = {}
+    for gene, intervals in candidates.items():
+        for interval in intervals:
+            owners.setdefault(interval, set()).add(gene)
+    for gene, intervals in candidates.items():
+        if gene in exact or len(intervals) != 1:
+            continue
+        interval = next(iter(intervals))
+        if interval not in occupied and len(owners[interval]) == 1:
+            yield gene, interval
 
 
 def _resolve_cached_operation(mode, enabled, applied, label, *, warn_fn, log_fn):

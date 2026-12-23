@@ -39,27 +39,34 @@ Typical user workflow:
 
 ## Common command shapes
 
-Full workflow from raw inputs:
+### Single-trait GWAS with mouse and MSigDB
+
+This example uses the bundled GRCh37 files and GWAS columns `CHROM`, `POS`, `P`, `N` and `SE`. Change the column names to match your data. Omit `--gwas-se-col` if observed standard errors are unavailable. The separate inverse-variance filter requires observed uncertainty.
 
 ```bash
 mkdir -p results
+ref=bundles/model_large-2026.02.22/data
 
 PYTHONPATH=src python -m pigean gibbs \
-  --config config/profiles/gwas.default.json \
-  --X-in bundles/model_large-2026.02.22/data/gene_set_list_mouse_2024.txt \
-  --gene-map-in bundles/model_large-2026.02.22/data/portal_gencode.gene.map \
-  --gene-loc-file bundles/model_large-2026.02.22/data/NCBI37.3.plink.gene.loc \
-  --gene-loc-file-huge bundles/model_large-2026.02.22/data/NCBI37.3.plink.gene.exons.loc \
+  --X-in "$ref/gene_set_list_mouse_2024.txt" \
+  --X-in "$ref/gene_set_list_msigdb_nohp.txt" \
+  --gene-map-in "$ref/portal_gencode.gene.map" \
+  --gene-loc-file "$ref/NCBI37.3.plink.gene.loc" \
+  --gene-loc-file-huge "$ref/refGene_hg19_TSS.subset.loc" \
+  --exons-loc-file-huge "$ref/NCBI37.3.plink.gene.exons.loc" \
   --gwas-in path/to/trait.sumstats.tsv.gz \
-  --gwas-chrom-col CHROM \
-  --gwas-pos-col POS \
-  --gwas-p-col P \
-  --gwas-n-col N \
+  --gwas-chrom-col CHROM --gwas-pos-col POS \
+  --gwas-p-col P --gwas-n-col N --gwas-se-col SE \
+  --seed 1 --deterministic --num-chains 10 \
+  --max-num-gene-sets 5000 --output-detail full \
   --gene-stats-out results/trait.gene_stats.out.gz \
   --gene-set-stats-out results/trait.gene_set_stats.out.gz \
-  --pigean-rerun-bundle-out results/trait.pigean_rerun_bundle.tar.gz \
   --params-out results/trait.params.out.gz
 ```
+
+This command uses the default gene-set screen and adaptive stopping. For a matched LD panel, see [optional LD reference](#optional-ld-reference-experimental). Supplying a panel selects shared competition by default. With no panel the run uses native HuGE.
+
+**Reproducing earlier runs.** The Gibbs default for `--filter-gene-set-p` is 0.01. An explicit 0.005 selects a stricter screen. Allowing more annotations can increase runtime and change which sets compete for the same evidence. The threshold controls entry into the fit. It is separate from the learned prior inclusion probability and the convergence checks. For the previous fixed-length run, specify `--gibbs-schedule retained`. Adding a rerun bundle to this example changes eligibility for automatic export-QC stopping. Check the [schedule and compatibility rules](GIBBS_SAMPLING_DEFAULTS.md).
 
 `--params-out` is the resolved run record. It includes learned/internal quantities such as `p`, `sigma2`, Gibbs diagnostics, and other stage-specific outputs, and it also includes the resolved CLI/config state under `option_*` rows so the effective run settings can be reconstructed after the fact.
 
@@ -93,6 +100,24 @@ PIGEAN logs the resolved QC sources and settings plus the input count, sample-si
 **How HuGE groups retained variants.** Regional recovery decides which variants enter the search. HuGE then groups those variants into signals. The initial window includes variants within `--signal-window-size` bases on either side of the lead (default 250 kb). On each side, the gap to the next qualifying variant is measured from the outermost qualifying variant inside the window (P < 1e-5). Weak variants inside the window stay in the group but cannot bridge the first gap. Each extension requires a gap strictly smaller than `--signal-min-sep` (default 100 kb). A renewed rise in association strength can also stop the extension. Both scans include the last accepted variant.
 
 Earlier versions measured the first rightward gap from the left edge and could omit endpoints. Correcting this can combine previously separate leads and change gene scores even if the retained SNPs are identical. Proximity alone cannot establish whether two signals are independent. Rebuild cached HuGE scores from the GWAS to apply the corrected search.
+
+#### Optional LD reference (experimental)
+
+Standard HuGE runs unchanged without a panel. With raw GWAS input, attach one indexed file for the same assembly and an appropriate population. For example, add the following arguments to inspect matches while retaining the original scores.
+
+```bash
+--ld-reference eur.ld --ld-reference-build GRCh37 --ld-mode audit --ld-qc-out leads.tsv.gz
+```
+
+The optional `--ld-reference-build` check compares your declared assembly with panel metadata. There is no liftover or ancestry inference. Precomputed HuGE statistics lack the required variant data. A maintainer can build the indexed file once from a SNP-major PLINK archive by running `python scripts/build_ld_reference.py source.zip eur.ld --population EUR --build GRCh37` in the package environment.
+
+- **Shared** is the experimental default when supplying `--ld-reference`. For independent native leads with P ≤ 5e-8 up to 2 Mb apart, compare the weaker absolute Z with the magnitude predicted by the stronger Z and reference LD. Require a genome-wide significant prediction and agreement within two estimated standard errors including reference uncertainty. Compare directly to retained leads only. A compatible weaker lead loses its entire separate signal probability. Its genes still compete for the stronger signal's fixed total Bayes factor, with secondary weights bounded by the strongest linked r². This can change direct evidence, gene priors and gene-set rankings.
+- **Combined** (`--ld-mode combined`) also tries one secondary lead within each eligible native group. Require excess above the two-sided 5e-8 Z threshold after allowing for the primary and again for nearby retained significant leads, including possible directions of effect. Skip unresolved comparisons. Partition matched members by stronger absolute dosage correlation and leave ties or unavailable members with the primary. This heuristic can miss real signals or add spurious ones when GWAS coverage or LD differs. It does not establish conditional independence.
+- **Audit** (`--ld-mode audit`) reports compatible matches and maximum available r² without adjusting scores. A separate sensitivity option `--ld-merge-r2` (for example, 0.8) instead joins native groups at the chosen r² threshold subject to the native frequency bound. Use this option without `--ld-mode`. It recomputes competition on their union.
+
+The reference check follows ordinary variant QC and skips chromosomes with supplied credible sets. Match by chromosome and position, using rs identifiers (RSID or ID) and unordered REF/ALT, A1/A2 or EA/NEA when provided. No strand rescue is attempted. Only uniquely matched complete, variable autosomal SNPs with reference minor allele count ≥20 are eligible for shared or combined decisions. Audit can report the maximum r² for ambiguous matches. An invalid GWAS frequency or an absolute minor allele frequency discrepancy over 0.10 disables that match. Missing frequency skips that comparison. The underlying GWAS row remains available to native HuGE.
+
+The log and `--params-out` give coverage, decisions and reference provenance. The optional `--ld-qc-out` table shows the original lead and group size, match status and frequencies. In shared and combined modes `best_prior_pos` identifies the retained anchor for a discounted lead. `discount_residual` records the standardized discrepancy. See `secondary_pos`, `secondary_residual` and `split_status` for secondary decisions. Only the hard merge sensitivity option fills `merged_into_pos`.
 
 HuGE cache build:
 
@@ -155,9 +180,15 @@ The practical controls are summarized in `docs/GIBBS_STOPPING.md`. Use `--max-nu
 | `--Xd-in` | read one or more dense gene-set files |
 | `--Xd-list` | read a file listing dense gene-set inputs |
 | `--gene-map-in` | map input gene identifiers onto the runtime gene space |
-| `--gene-loc-file` | gene-location file for general runtime alignment |
+| `--gene-loc-file` | gene intervals for distance-based correlation and gene-set standard errors |
 | `--gene-loc-file-huge` | gene/exon location file for HuGE |
 | `--exons-loc-file-huge` | explicit exon-location file for HuGE if separate from `--gene-loc-file-huge` |
+
+#### Resolving older gene symbols
+
+PIGEAN uses the literal gene symbol in `--gene-loc-file` first. If a modeled gene has no exact match, PIGEAN can use an older symbol from that file through the existing `--gene-map-in` mapping. The alias must resolve to one modeled gene and the gene must have one unambiguous interval. An interval occupied by another modeled gene or claimed by multiple fallback candidates is skipped. The log reports the number of recovered locations when any are found.
+
+This happens automatically with or without LD. The resolved positions enter the distance correlation used to correct gene-set standard errors. They can change which gene sets pass the screen and their fitted effects. HuGE still uses its own gene and exon files for variant assignment. No new reference files or flags are needed for the fallback.
 
 ### GWAS inputs
 
@@ -298,7 +329,7 @@ Notes:
 |---|---|
 | `--min-gene-set-size` | minimum retained gene-set size after runtime filtering |
 | `--filter-gene-set-metric-z` | post-read gene-set QC metric threshold; values `<= 0` disable the QC-metric filter |
-| `--filter-gene-set-p` | prefilter gene sets by association p-value |
+| `--filter-gene-set-p` | prefilter gene sets by association p-value (Gibbs default 0.01) |
 | `--max-gene-set-read-p` | max p-value to keep in the initial read/beta stage |
 | `--no-filter-negative` | keep negative beta-tilde gene sets rather than dropping them |
 | `--gene-stats-out` | gene-level output table |

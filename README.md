@@ -28,7 +28,8 @@ Follow the [single-trait workflow](docs/eaggl/WORKFLOWS.md#analyze-one-trait) to
 ## Where To Begin
 
 If you want to run the code:
-- Start with `docs/PIGEAN_CLI_REFERENCE.md` for PIGEAN or `docs/eaggl/CLI_REFERENCE.md` for EAGGL.
+- Start with the [single-trait PIGEAN workflow](docs/PIGEAN_CLI_REFERENCE.md#single-trait-gwas-with-mouse-and-msigdb) or the [EAGGL CLI reference](docs/eaggl/CLI_REFERENCE.md).
+- PIGEAN can [resolve older gene symbols](docs/PIGEAN_CLI_REFERENCE.md#resolving-older-gene-symbols) in the distance correction using the supplied gene map. This works with or without an LD reference.
 - Then use the minimal setup and example commands in `README.md` below.
 
 If you want to follow the paper or understand the scientific method:
@@ -62,6 +63,7 @@ Use this as the index for the repo documentation set.
 - [Optional preparation arithmetic](docs/PREPARATION_ARITHMETIC.md): startup selector, four-trait runtime/memory measurements, and the unresolved NAFLD trajectory qualification
 - [Preparation defaults](docs/PREPARATION_ARITHMETIC.md): faster genetic-input Gibbs preparation, independent opt-outs and memory limits
 - [Stable inner variance](docs/INNER_CENTERED_VARIANCE.md): numerical stopping correction, NAFLD output changes and EAGGL release review
+- [Optional LD reference](docs/PIGEAN_CLI_REFERENCE.md#optional-ld-reference-experimental) for raw GWAS. Standard HuGE requires no panel. With a matched panel, inspect lead matches using `--ld-mode audit` before trying shared competition.
 - Raw-GWAS variant QC keeps sample-size-eligible genome-wide-significant candidates within 250 kb of a genome-wide-significant variant that passes ordinary QC. Use `--regional-retain-p-value 0` for strict filtering. [GWAS input options](docs/PIGEAN_CLI_REFERENCE.md)
 - [Gibbs sampling defaults](docs/GIBBS_SAMPLING_DEFAULTS.md): adaptive stopping for single-trait GWAS, the fixed-budget opt-out, qualification and limitations
 - `docs/PIGEAN_DASHBOARD.md`: post-processing dashboard for existing PIGEAN/EAGGL outputs

@@ -132,8 +132,9 @@ def test_pipeline_scopes_cache_to_one_gibbs_run(monkeypatch):
     monkeypatch.setattr(pipeline, 'build_main_gibbs_stage_config', lambda opts: config)
     seen = []
     state = SimpleNamespace(run_gibbs=lambda: seen.append(annotation_structure_cache()))
+    services = SimpleNamespace(log=lambda message: None)
     for engine in ['cached-grouped-regression', 'grouped-regression', 'cached-grouped-regression']:
-        pipeline.run_main_gibbs_stage(None, state, SimpleNamespace(gibbs_engine=engine), {'run_gibbs':True})
+        pipeline.run_main_gibbs_stage(services, state, SimpleNamespace(gibbs_engine=engine), {'run_gibbs':True})
     assert seen[0] is not None and seen[1] is None and seen[2] is not None
     assert seen[0] is not seen[2]
     assert annotation_structure_cache() is None

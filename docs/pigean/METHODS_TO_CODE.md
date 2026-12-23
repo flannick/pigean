@@ -68,6 +68,8 @@ Primary regressions:
 - `tests/test_huge_statistics_cache_regression_unittest.py`
 - `tests/test_huge_real_gwas_regression_unittest.py`
 
+For the [distance correction](../PIGEAN_CLI_REFERENCE.md#resolving-older-gene-symbols), `read_gene_map` in `src/pigean/y_inputs_core.py` records ambiguous aliases. `PigeanState._read_correlations` collects exact matches before applying `unique_missing_locations` to unoccupied intervals. Test identity, row ordering and HuGE alignment with `tests/test_distance_locations.py`.
+
 ### 2. Gene-set matrix ingest and filtering
 
 Methods area:

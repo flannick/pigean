@@ -2,14 +2,14 @@
   "categories": {
     "compat_alias": 19,
     "debug_only": 8,
-    "engineering": 121,
+    "engineering": 122,
     "experimental": 2,
-    "method_optional": 209,
+    "method_optional": 213,
     "method_required": 20
   },
   "entrypoint": "src/pigean/cli.py",
   "module": "pigean.cli",
-  "num_options": 379,
+  "num_options": 384,
   "options": [
     {
       "action": null,
@@ -72,7 +72,7 @@
       "source_line": 90,
       "summary": "load one or more sparse gene-set matrix files directly",
       "type": null,
-      "usage_references": 170
+      "usage_references": 171
     },
     {
       "action": "append",
@@ -744,7 +744,7 @@
       "source_line": 325,
       "summary": "load a JSON config file; explicit CLI flags override config values",
       "type": null,
-      "usage_references": 62
+      "usage_references": 61
     },
     {
       "action": null,
@@ -1563,7 +1563,7 @@
       "source_line": 324,
       "summary": "force deterministic random seed behavior (seed=0 unless --seed is set)",
       "type": null,
-      "usage_references": 60
+      "usage_references": 62
     },
     {
       "action": null,
@@ -1920,7 +1920,7 @@
       "source_line": 268,
       "summary": null,
       "type": null,
-      "usage_references": 10
+      "usage_references": 11
     },
     {
       "action": "store_true",
@@ -2025,7 +2025,7 @@
       "source_line": 361,
       "summary": null,
       "type": "float",
-      "usage_references": 23
+      "usage_references": 24
     },
     {
       "action": "store_true",
@@ -2571,7 +2571,7 @@
       "source_line": 266,
       "summary": "gene location table used for correlation and locus-aware operations",
       "type": null,
-      "usage_references": 88
+      "usage_references": 90
     },
     {
       "action": null,
@@ -2592,7 +2592,7 @@
       "source_line": 267,
       "summary": "gene location table used during HuGE score construction",
       "type": null,
-      "usage_references": 27
+      "usage_references": 28
     },
     {
       "action": null,
@@ -2613,7 +2613,7 @@
       "source_line": 138,
       "summary": null,
       "type": null,
-      "usage_references": 42
+      "usage_references": 43
     },
     {
       "action": null,
@@ -3390,7 +3390,7 @@
       "source_line": 283,
       "summary": "write the final gene-level statistics table",
       "type": null,
-      "usage_references": 69
+      "usage_references": 70
     },
     {
       "action": null,
@@ -3743,7 +3743,7 @@
       "source_line": 488,
       "summary": "auto selects export-qc adaptive R-hat stopping for compatible single-trait GWAS Gibbs, retained for other genetic-input Gibbs, and legacy for explicit custom budgets or other inputs; retained fixes 1000 retained draws; see docs/GIBBS_SAMPLING_DEFAULTS.md",
       "type": "choice",
-      "usage_references": 34
+      "usage_references": 35
     },
     {
       "action": null,
@@ -4016,7 +4016,7 @@
       "source_line": 143,
       "summary": "load GWAS summary statistics as the primary HuGE input",
       "type": null,
-      "usage_references": 117
+      "usage_references": 119
     },
     {
       "action": null,
@@ -4226,7 +4226,7 @@
       "source_line": 153,
       "summary": null,
       "type": null,
-      "usage_references": 15
+      "usage_references": 17
     },
     {
       "action": null,
@@ -4373,7 +4373,7 @@
       "source_line": 144,
       "summary": "read precomputed HuGE statistics cache instead of raw --gwas-in processing",
       "type": null,
-      "usage_references": 40
+      "usage_references": 41
     },
     {
       "action": null,
@@ -4500,6 +4500,111 @@
       "summary": "for pure betas runs, compute only independent beta_uncorrected and skip the covariance-backed beta solve",
       "type": null,
       "usage_references": 20
+    },
+    {
+      "action": null,
+      "category": "method_optional",
+      "default": "None",
+      "deprecation_timeline": null,
+      "dest": "ld_merge_r2",
+      "documentation_target": "expert_help",
+      "flags": [
+        "",
+        "--ld-merge-r2"
+      ],
+      "help": "Experimental minimum lead dosage r-squared for merging significant HuGE groups within 2 Mb (requires --ld-reference)",
+      "primary_flag": "--ld-merge-r2",
+      "public_visibility": "expert",
+      "replacement": null,
+      "scientific_semantic_impact": "yes",
+      "source_line": 570,
+      "summary": "Experimental minimum lead dosage r-squared for merging significant HuGE groups within 2 Mb (requires --ld-reference)",
+      "type": "float",
+      "usage_references": 6
+    },
+    {
+      "action": null,
+      "category": "method_optional",
+      "default": "None",
+      "deprecation_timeline": null,
+      "dest": "ld_mode",
+      "documentation_target": "expert_help",
+      "flags": [
+        "",
+        "--ld-mode"
+      ],
+      "help": "With --ld-reference, share one signal across compatible windows (shared, default), also test secondary signals (combined), or retain native scores (audit)",
+      "primary_flag": "--ld-mode",
+      "public_visibility": "expert",
+      "replacement": null,
+      "scientific_semantic_impact": "yes",
+      "source_line": 567,
+      "summary": "With --ld-reference, share one signal across compatible windows (shared, default), also test secondary signals (combined), or retain native scores (audit)",
+      "type": "choice",
+      "usage_references": 10
+    },
+    {
+      "action": null,
+      "category": "engineering",
+      "default": "None",
+      "deprecation_timeline": null,
+      "dest": "ld_qc_out",
+      "documentation_target": "expert_help",
+      "flags": [
+        "",
+        "--ld-qc-out"
+      ],
+      "help": "Write significant-lead reference matches, MAF checks and merge decisions to TSV or TSV.gz",
+      "primary_flag": "--ld-qc-out",
+      "public_visibility": "expert",
+      "replacement": null,
+      "scientific_semantic_impact": "no",
+      "source_line": 569,
+      "summary": "Write significant-lead reference matches, MAF checks and merge decisions to TSV or TSV.gz",
+      "type": null,
+      "usage_references": 7
+    },
+    {
+      "action": null,
+      "category": "method_optional",
+      "default": "None",
+      "deprecation_timeline": null,
+      "dest": "ld_reference",
+      "documentation_target": "expert_help",
+      "flags": [
+        "",
+        "--ld-reference"
+      ],
+      "help": "Use a local indexed HuGE reference for LD-aware signals (experimental)",
+      "primary_flag": "--ld-reference",
+      "public_visibility": "expert",
+      "replacement": null,
+      "scientific_semantic_impact": "yes",
+      "source_line": 566,
+      "summary": "Use a local indexed HuGE reference for LD-aware signals (experimental)",
+      "type": null,
+      "usage_references": 19
+    },
+    {
+      "action": null,
+      "category": "method_optional",
+      "default": "None",
+      "deprecation_timeline": null,
+      "dest": "ld_reference_build",
+      "documentation_target": "expert_help",
+      "flags": [
+        "",
+        "--ld-reference-build"
+      ],
+      "help": "Expected GWAS assembly for checking the LD panel",
+      "primary_flag": "--ld-reference-build",
+      "public_visibility": "expert",
+      "replacement": null,
+      "scientific_semantic_impact": "yes",
+      "source_line": 568,
+      "summary": "Expected GWAS assembly for checking the LD panel",
+      "type": "choice",
+      "usage_references": 6
     },
     {
       "action": "store_true",
@@ -4898,7 +5003,7 @@
       "source_line": 368,
       "summary": null,
       "type": "int",
-      "usage_references": 46
+      "usage_references": 47
     },
     {
       "action": null,
@@ -5759,7 +5864,7 @@
       "source_line": 275,
       "summary": null,
       "type": null,
-      "usage_references": 5
+      "usage_references": 6
     },
     {
       "action": "store_false",
@@ -5969,7 +6074,7 @@
       "source_line": 514,
       "summary": "number of parallel outer Gibbs chains to run",
       "type": "int",
-      "usage_references": 28
+      "usage_references": 29
     },
     {
       "action": null,
@@ -6074,7 +6179,7 @@
       "source_line": 295,
       "summary": "choose output table detail level: main for curated scientific columns, full for the legacy wide tables, debug for future investigation-only additions",
       "type": null,
-      "usage_references": 20
+      "usage_references": 21
     },
     {
       "action": "append",
@@ -6137,7 +6242,7 @@
       "source_line": 315,
       "summary": "write learned hyperparameters and runtime settings",
       "type": null,
-      "usage_references": 85
+      "usage_references": 86
     },
     {
       "action": "store_true",
@@ -6305,7 +6410,7 @@
       "source_line": 292,
       "summary": "write bundled fixed-Y PIGEAN inputs for later beta-only annotation-exclusion reruns",
       "type": null,
-      "usage_references": 17
+      "usage_references": 16
     },
     {
       "action": null,
@@ -6955,7 +7060,7 @@
       "source_line": 323,
       "summary": "set explicit random seed for deterministic reproducibility checks",
       "type": "int",
-      "usage_references": 43
+      "usage_references": 44
     },
     {
       "action": null,
@@ -7144,7 +7249,7 @@
       "source_line": 432,
       "summary": null,
       "type": "float",
-      "usage_references": 3
+      "usage_references": 4
     },
     {
       "action": null,
@@ -7165,7 +7270,7 @@
       "source_line": 431,
       "summary": null,
       "type": "float",
-      "usage_references": 3
+      "usage_references": 4
     },
     {
       "action": null,
@@ -7967,7 +8072,7 @@
     }
   ],
   "visibilities": {
-    "expert": 335,
+    "expert": 340,
     "hidden": 9,
     "normal": 35
   }

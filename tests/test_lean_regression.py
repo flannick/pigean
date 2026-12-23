@@ -104,7 +104,8 @@ def test_pipeline_scopes_lean_engine(monkeypatch):
     monkeypatch.setattr(pipeline, 'build_main_gibbs_stage_config', lambda opts: config)
     seen=[]
     state=SimpleNamespace(run_gibbs=lambda:seen.append(use_lean_regression()))
+    services = SimpleNamespace(log=lambda message: None)
     for engine in ['lean-regression', 'compact-covariance', 'legacy']:
-        pipeline.run_main_gibbs_stage(None,state,SimpleNamespace(gibbs_engine=engine),{'run_gibbs':True})
+        pipeline.run_main_gibbs_stage(services,state,SimpleNamespace(gibbs_engine=engine),{'run_gibbs':True})
     assert seen == [True,False,False]
     assert not use_lean_regression()
