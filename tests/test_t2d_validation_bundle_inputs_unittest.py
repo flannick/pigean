@@ -101,5 +101,7 @@ class T2DValidationBundleInputsTest(unittest.TestCase):
     def test_validation_run_kept_gene_sets_without_qc_override(self) -> None:
         text = self.combined_output
         self.assertIn("Reading X 1 of 1", text)
-        self.assertIn("Read 419 gene sets", text)
+        # Matches the bundled fixture with these aliases supplied as literal intervals.
+        self.assertIn("Resolved 1035 missing gene locations by alias", text)
+        self.assertIn("Read 490 gene sets", text)
         self.assertNotIn("No gene sets survived the input filters", text)
