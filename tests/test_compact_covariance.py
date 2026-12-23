@@ -129,8 +129,9 @@ def test_operator_fallback_invalid_shape_and_backend_scope(monkeypatch):
     config = SimpleNamespace(run_kwargs={}, num_chains=10, total_num_iter=500)
     monkeypatch.setattr(pipeline, 'build_main_gibbs_stage_config', lambda opts: config)
     seen = []
+    services = SimpleNamespace(log=lambda message: None)
     state = SimpleNamespace(run_gibbs=lambda: seen.append(use_compact_covariance()))
     for engine in ['compact-covariance', 'cached-grouped-regression', 'legacy']:
-        pipeline.run_main_gibbs_stage(None, state, SimpleNamespace(gibbs_engine=engine), {'run_gibbs': True})
+        pipeline.run_main_gibbs_stage(services, state, SimpleNamespace(gibbs_engine=engine), {'run_gibbs': True})
     assert seen == [True, False, False]
     assert not use_compact_covariance()
