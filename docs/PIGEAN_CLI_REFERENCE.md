@@ -333,13 +333,15 @@ Notes:
 | `--max-gene-set-read-p` | max p-value to keep in the initial read/beta stage |
 | `--no-filter-negative` | keep negative beta-tilde gene sets rather than dropping them |
 | `--gene-stats-out` | gene-level output table |
-| `--gene-set-stats-out` | gene-set output table |
+| `--gene-set-stats-out` | gene-set output table, including [per-effect precision warnings](GIBBS_STOPPING.md#gene-set-precision-in-the-output) when Gibbs MCSE is available |
 | `--max-no-write-gene-combined` | optional write-time filter for `gene_stats.out` based on absolute combined score |
 | `--params-out` | params/diagnostics output table |
 
 Notes:
 - `--gene-stats-output-scope universe` is the default and writes only genes in the active analysis universe.
 - `--gene-stats-output-scope current` restores the older behavior that also appends missing-gene rows after the active universe block.
+- Both `--output-detail main` (default) and `full` append `beta_rel_mcse` and `beta_rel_mcse_flag` for joint estimates and `beta_uncorrected_rel_mcse` and `beta_uncorrected_rel_mcse_flag` for marginal estimates when available. A flag of `1` means relative MCSE exceeds 0.25. These warnings leave the results and stopping rules unchanged.
+- Use `--output-detail full` for the absolute MCSE columns in the same units as the reported effects. Older files used internal units.
 
 ## Testing expectations for this reference
 

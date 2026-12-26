@@ -611,5 +611,9 @@ class GibbsSummaryTest(unittest.TestCase):
                 "beta_uncorrected_orig",
                 "p_used",
                 "sigma2_used",
+                "beta_rel_mcse",
+                "beta_rel_mcse_flag",
+                "beta_uncorrected_rel_mcse",
+                "beta_uncorrected_rel_mcse_flag",
             ],
         )

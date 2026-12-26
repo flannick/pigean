@@ -1012,7 +1012,7 @@ We then estimate the MCSE of the overall mean $\hat\mu_\theta$ as
 \[
 \widehat{\mathrm{MCSE}}(\hat\mu_\theta) \;=\; \sqrt{\frac{s_\theta^2}{C}}.
 \]
-For annotation effects we use a relative MCSE (restricted to the active set):
+For precision-based stopping we use a relative MCSE restricted to the active annotation set:
 \[
 \mathrm{relMCSE}_{\beta,j}
 \;=\;
@@ -1035,6 +1035,15 @@ Sampling stops when both criteria are met for $S_{\mathrm{stop}}$ consecutive di
 \le \tau_p.
 \]
 These checks are only evaluated after a minimum number of total outer iterations.
+
+\paragraph{Precision of reported annotation effects.}
+For a gene set with scale $s_j>0$, we divide both the internal coefficient and its
+Monte Carlo standard error by $s_j$ to express them in the same log-odds units.
+For each joint and marginal estimate $\hat\beta_j$ with available MCSE, the gene-set
+table reports $\widehat{\mathrm{MCSE}}(\hat\beta_j)/|\hat\beta_j|$ using unrounded
+values and no denominator floor. A ratio strictly above $0.25$ triggers a warning.
+For a zero estimate the ratio and warning are undefined. These warnings leave
+gene-set inclusion and sampler stopping unchanged.
 
 \paragraph{Command line configuration and defaults.}
 Table~\ref{tab:outer_gibbs_stopping_flags} summarizes the outer-loop stopping flags. By default we
