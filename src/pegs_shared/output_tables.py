@@ -724,6 +724,25 @@ def write_factor_phewas_statistics(runtime, output_file, *, open_text_fn=None, l
                     output_fh.write("%s\t%s\t%.3g\t%.3g\t%.3g\t%.3g\t%.3g\n" % (line, "combined_huber", runtime.factor_phewas_combined_prior_Ys_huber_betas[f,i], runtime.factor_phewas_combined_prior_Ys_huber_p_values[f,i], runtime.factor_phewas_combined_prior_Ys_huber_one_sided_p_values[f,i], runtime.factor_phewas_combined_prior_Ys_huber_zs[f,i], runtime.factor_phewas_combined_prior_Ys_huber_ses[f,i]))
 
 
+_GENE_SET_REL_MCSE_WARNING = 0.25
+
+
+def _gene_set_mcse_fields(beta, mcse, scale):
+    """Format absolute MCSE in exported units and relative precision from unrounded inputs."""
+    if mcse is None or not np.isfinite(mcse) or mcse < 0 or not np.isfinite(scale) or scale <= 0:
+        return "NA", "NA", "NA"
+    absolute = float(mcse) / float(scale)
+    if not np.isfinite(absolute):
+        return "NA", "NA", "NA"
+    # Both inputs are in internal units, so the scale cancels in the ratio.
+    if beta == 0 or not np.isfinite(beta):
+        return f"{absolute:.6g}", "NA", "NA"
+    relative = float(mcse) / abs(float(beta))
+    if not np.isfinite(relative):
+        return f"{absolute:.6g}", "NA", "NA"
+    return f"{absolute:.6g}", str(relative), str(int(relative > _GENE_SET_REL_MCSE_WARNING))
+
+
 def write_gene_set_statistics(runtime, output_file, max_no_write_gene_set_beta=None, max_no_write_gene_set_beta_uncorrected=None, basic=False, output_detail="full", *, open_text_fn=None, log_fn=None, info_level=0, debug_only_avg_huge=False):
     if open_text_fn is None:
         open_text_fn = open
@@ -793,6 +812,14 @@ def write_gene_set_statistics(runtime, output_file, max_no_write_gene_set_beta=N
             )
 
         is_main_detail = output_detail == "main"
+
+        # Append precision columns in both detail modes, preserving existing column positions.
+        mcse_sources = {}
+        if runtime.betas is not None and getattr(runtime, "betas_mcse", None) is not None:
+            mcse_sources["beta"] = (runtime.betas, runtime.betas_mcse)
+        if (not basic and runtime.betas_uncorrected is not None
+                and getattr(runtime, "betas_uncorrected_mcse", None) is not None):
+            mcse_sources["beta_uncorrected"] = (runtime.betas_uncorrected, runtime.betas_uncorrected_mcse)
 
         header = "Gene_Set"
         if runtime.gene_set_labels is not None:
@@ -886,6 +913,9 @@ def write_gene_set_statistics(runtime, output_file, max_no_write_gene_set_beta=N
             if runtime.mean_qc_metrics is not None and not is_main_detail:
                 header = "%s\t%s" % (header, "avg_avg_metric")
 
+        for name in mcse_sources:
+            header += f"\t{name}_rel_mcse\t{name}_rel_mcse_flag"
+        missing_precision = "\tNA\tNA" * len(mcse_sources)
         output_fh.write("%s\n" % header)
 
         ordered_i = range(len(runtime.gene_sets))
@@ -902,6 +932,10 @@ def write_gene_set_statistics(runtime, output_file, max_no_write_gene_set_beta=N
             if max_no_write_gene_set_beta_uncorrected is not None and runtime.betas_uncorrected is not None and np.abs(runtime.betas_uncorrected[i] / runtime.scale_factors[i]) <= max_no_write_gene_set_beta_uncorrected:
                 continue
 
+            precision = {
+                name: _gene_set_mcse_fields(values[i], errors[i], runtime.scale_factors[i])
+                for name, (values, errors) in mcse_sources.items()
+            }
             line = runtime.gene_sets[i]
             if runtime.gene_set_labels is not None:
                 line = "%s\t%s" % (line, runtime.gene_set_labels[i])
@@ -926,7 +960,8 @@ def write_gene_set_statistics(runtime, output_file, max_no_write_gene_set_beta=N
                 else:
                     line = "%s\t%.3g\t%.3g" % (line, runtime.betas[i] / runtime.scale_factors[i], runtime.betas[i])
                 if runtime.betas_r_hat is not None and not is_main_detail:
-                    line = "%s\t%.3g\t%.3g" % (line, runtime.betas_r_hat[i], runtime.betas_mcse[i])
+                    absolute = precision["beta"][0] if "beta" in precision else "NA"
+                    line = "%s\t%.3g\t%s" % (line, runtime.betas_r_hat[i], absolute)
                 if betas_ci_lower is not None and betas_ci_upper is not None:
                     line = _append_scaled_interval(line, betas_ci_lower, betas_ci_upper, i, runtime.scale_factors[i])
                 if betas_p_active is not None:
@@ -936,7 +971,8 @@ def write_gene_set_statistics(runtime, output_file, max_no_write_gene_set_beta=N
             if runtime.betas_uncorrected is not None and not basic:
                 line = "%s\t%.3g" % (line, runtime.betas_uncorrected[i] / runtime.scale_factors[i])            
                 if runtime.betas_uncorrected_r_hat is not None and not is_main_detail:
-                    line = "%s\t%.3g\t%.3g" % (line, runtime.betas_uncorrected_r_hat[i], runtime.betas_uncorrected_mcse[i])
+                    absolute = precision["beta_uncorrected"][0] if "beta_uncorrected" in precision else "NA"
+                    line = "%s\t%.3g\t%s" % (line, runtime.betas_uncorrected_r_hat[i], absolute)
                 if betas_uncorrected_ci_lower is not None and betas_uncorrected_ci_upper is not None:
                     line = _append_scaled_interval(
                         line,
@@ -989,6 +1025,8 @@ def write_gene_set_statistics(runtime, output_file, max_no_write_gene_set_beta=N
                     line = "%s\t%.3g" % (line, runtime.mean_qc_metrics[i])
 
 
+            for _, relative, flag in precision.values():
+                line += f"\t{relative}\t{flag}"
             output_fh.write("%s\n" % line)
 
         if runtime.gene_sets_missing is not None:
@@ -1098,9 +1136,7 @@ def write_gene_set_statistics(runtime, output_file, max_no_write_gene_set_beta=N
                     if runtime.mean_qc_metrics is not None and not is_main_detail:
                         line = "%s\t%.3g" % (line, runtime.mean_qc_metrics_missing[i])
 
-                output_fh.write("%s\n" % line)
-
-
+                output_fh.write("%s%s\n" % (line, missing_precision))
 
         if runtime.gene_sets_ignored is not None:
 
@@ -1219,4 +1255,4 @@ def write_gene_set_statistics(runtime, output_file, max_no_write_gene_set_beta=N
                     if runtime.mean_qc_metrics is not None and not is_main_detail:
                         line = "%s\t%.3g" % (line, runtime.mean_qc_metrics_ignored[i])
 
-                output_fh.write("%s\n" % line)
+                output_fh.write("%s%s\n" % (line, missing_precision))

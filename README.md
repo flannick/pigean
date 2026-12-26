@@ -139,6 +139,8 @@ PYTHONPATH=src python -m pigean gibbs \
   --params-out results/MODY.params.out.gz
 ```
 
+When Gibbs precision estimates are available, the gene-set table flags joint and marginal effects whose Monte Carlo standard error exceeds 25% of the effect magnitude. Flagged rows stay in the output. See [gene-set precision](docs/GIBBS_STOPPING.md#gene-set-precision-in-the-output) for the columns, units and guidance on older files.
+
 For the practical run manual, use:
 - `docs/PIGEAN_CLI_REFERENCE.md`
 

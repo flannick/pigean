@@ -12,6 +12,23 @@ Other inputs, or `--gibbs-schedule legacy`, retain the previous one-epoch contro
 
 Independent reruns are a fourth, explicit control. They run several fixed-controller chain batches sequentially and summarize all of their chains together, reducing peak working width when many chains are wanted.
 
+## Gene-set precision in the output
+
+Monte Carlo standard error (MCSE) estimates how much simulation noise remains in an estimated mean. For example, a joint effect of 0.40 with MCSE 0.12 has relative MCSE 0.30 and receives a warning. A high ratio can also arise from a very small effect. Check the absolute effect and consider an independent run before relying on an uncertain ranking. A low ratio alone cannot establish convergence or biological validity.
+
+When Gibbs supplies MCSE, `--gene-set-stats-out` appends the relative values and flags in both the default and full tables. The full table also reports absolute MCSE.
+
+| Estimate | Absolute MCSE (full) | Relative MCSE | Warning |
+|---|---|---|---|
+| Joint `beta` | `beta_mcse` | `beta_rel_mcse` | `beta_rel_mcse_flag` |
+| Marginal `beta_uncorrected` | `beta_uncorrected_mcse` | `beta_uncorrected_rel_mcse` | `beta_uncorrected_rel_mcse_flag` |
+
+Each ratio is MCSE divided by the absolute value of its own coefficient, using unrounded values and no denominator floor. The flag is `1` above 0.25 and `0` at or below 0.25. A zero effect or unavailable estimate gives `NA` for the ratio and flag. Rows without chain diagnostics also show `NA` in these fields. Rounding in the printed coefficients can affect a hand calculation near the cutoff.
+
+The 25% rule is a reporting convention. It leaves row selection, `filter_reason`, rankings, and sampling unchanged. The separate `--max-rel-mcse-beta` stopping control uses its own monitored subset and denominator floor. MCSE uses variation across all chain means, including when `--gibbs-summary-mode global_filtered` selects a subset for the reported mean. In that mode the ratio compares all-chain variability with the filtered estimate.
+
+**Older files.** Previously, both absolute MCSE columns used internal coefficient units. In an older full table, divide each by the row's positive `scale` to compare it with the reported coefficient. For example, an old MCSE of 0.006 with scale 0.05 corresponds to 0.12. Files with the new relative columns already apply this conversion. Leave their absolute MCSE values as written.
+
 ## Legacy and custom controller behavior
 
 ```bash
